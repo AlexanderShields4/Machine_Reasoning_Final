@@ -103,5 +103,18 @@ class GameBoard:
 
     #We here need to add a tile to the gameboard and then update the connections and adjacent tiles
     def add_tile(self, space, tile):
-        self.board[space].tile_placed(tile)
+        center_tile = self.board[space]
+        center_tile.tile_placed(tile)
+        spaces_to_update = center_tile.adjacent_tiles()
+        spaces_to_update += center_tile.connected_tiles()
+
+        for i in range(len(spaces_to_update)):
+            updating_space = self.board[spaces_to_update[i]]
+            old_connections = updating_space.connection
+            new_connections = [0]*8
+            for j in range(len(old_connections)):
+                if(old_connections[j][0] == -1):
+                    new_connections[j] == (-1)
+                else:
+                    space = self.board[old_connections[j][0]]
 
