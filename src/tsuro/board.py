@@ -23,6 +23,7 @@ class Space:
 
         #This gives inside peices and most of outside
         self.edge = False
+        self.position = 'm'
         self.connection = [
             (index+6, 5),
             (index+6, 4),
@@ -37,21 +38,25 @@ class Space:
         #Top row
         if index <= 5:
             self.edge = True
+            self.position = 't'
             self.connection[4] = (-1)
             self.connection[5] = (-1)
         #Bottom row
         if index >= 30:
             self.edge = True
+            self.position = 'b'
             self.connection[0] = (-1)
             self.connection[1] = (-1)
         #Left side
         if index%6 == 0:
             self.edge = True
+            self.position = 'l'
             self.connection[6] = (-1)
             self.connection[7] = (-1)
         #Right side
         if (index+1)%6 == 0:
             self.edge = True
+            self.position = 'r'
             self.connection[3] = (-1)
             self.connection[4] = (-1)
 
@@ -60,15 +65,32 @@ class Space:
         return 0
 
     #Our board should find the connections and update by tile recursively? 
+    #Probably not recursively, just need to do this function twice for each tile placed
+        #One for each side of each path perhaps
+    
+    #Should maybe return if the tile was updated at all
+
+    #Like on inside of board we should like, not update at all? That's silly?
     def update_tunnels(self, new_connection):
         self.connection = new_connection
-            
 
-            
+    #Returns indexes of all adjacent spaces to this tile
+    def adjacent_tiles(self):
+        return [0]
 
+    #Returns a list of spaces that are at the end of paths from this space
+    def connected_tiles(self):
+        return [0]
+            
 class GameBoard:
     def __init__(self): 
         self.board = []
 
         for i in range(0, 36):
             self.board.append(Space(i))
+
+
+    #We here need to add a tile to the gameboard and then update the connections and adjacent tiles
+    def add_tile(self, space, tile):
+        self.board[space].tile_placed(tile)
+
