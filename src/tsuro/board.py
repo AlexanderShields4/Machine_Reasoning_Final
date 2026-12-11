@@ -24,6 +24,7 @@ class Space:
         #This gives inside peices and most of outside
         self.edge = False
         self.position = 'm'
+        self.tile_placed = False
         self.connection = [
             (index+6, 5),
             (index+6, 4),
@@ -60,54 +61,19 @@ class Space:
             self.connection[3] = (-1)
             self.connection[4] = (-1)
 
-    #Input a tile and self.connections[i] becomes self.connection(tile[i])
-    def tile_placed(self, tile):
-        new_connection = [0]*8
-        for i in range(len(tile)):
-            new_connection[i] = self.connection[tile[i]]
-        self.connection = new_connection
-        tile_set = set()
-        for i in range(len(new_connection)):
-            if(new_connection != -1):
-                tile_set.add(new_connection[i])
-        return tile_set
-
-    #Our board should find the connections and update by tile recursively? 
-    #Probably not recursively, just need to do this function twice for each tile placed
-        #One for each side of each path perhaps
     
     #Should maybe return if the tile was updated at all
     def update_tunnels(self, new_connection):
         #We can probably not update every connection every time
         self.connection = new_connection
 
-    #Returns indexes of all adjacent spaces to this tile
-    #In port order: below, right, above, left (skipping any off the board)
-    def adjacent_tiles(self):
-        row, col = divmod(self.index, 6)
-        adjacent = []
-        if row < 5:
-            adjacent.append(self.index + 6)
-        if col < 5:
-            adjacent.append(self.index + 1)
-        if row > 0:
-            adjacent.append(self.index - 6)
-        if col > 0:
-            adjacent.append(self.index - 1)
-        return adjacent
-
-    #Returns a list of spaces that are at the end of paths from this space
-    def connected_tiles(self):
-        tiles = set()
-        for i in range(len(self.connection)):
-            if not self.connection[i] == -1:
-                tiles.add(self.connection[i][0])
-
-        return list(tiles)
+    def tile_placed(self):
+        self.tile_placed = True
 
     def print_space(self):
         print(self.connection)
-            
+
+#Ok so you need to go on a chain 
 class GameBoard:
     def __init__(self): 
         self.board = []
@@ -119,26 +85,19 @@ class GameBoard:
     #We here need to add a tile to the gameboard and then update the connections and adjacent tiles
     def add_tile(self, space, tile):
         center_tile = self.board[space]
-        update_set = center_tile.tile_placed(tile)
-        # spaces_to_update = set(center_tile.adjacent_tiles())
-        # spaces_to_update.update(center_tile.connected_tiles())
-        # spaces_to_update.append(space)
+        center_tile.tile_placed()
+        old_connections = center_tile.connection.copy()
+        new_connections = [old_connections[exit] for exit in tile]
 
-        for space_index in sorted(spaces_to_update):
-            updating_space = self.board[space_index]
-            old_connections = updating_space.connection
-            new_connections = [0]*8
-            #I think we are going to have a problem with looping back onto the same tile 
-            for j in range(len(old_connections)):
-                if(old_connections[j] == -1):
-                    new_connections[j] = -1
-                else:
-                    #Loop check perhaps?
-                    space = self.board[old_connections[j][0]]
-                    new_connections[j] = space.connection[old_connections[j][1]]
-                    # if(new_connections[j] == old_connections[j]):
-                        #LOOP? PROBABLYU NOT?
-            updating_space.update_tunnels(new_connections)
+        for exit, target in enumerate(new_connections):
+            if target == -1:
+                continue
+
+            neighbor_index, neighbor_enterance = target
+            self.board[neighbor_index].connection[neighbor_enterance] = old_connections[exit]
+
+        center_tile.update_tunnels(new_connections)
+
 
     def print_board(self):
         for i in range(0, 36):
