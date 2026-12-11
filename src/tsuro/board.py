@@ -75,8 +75,19 @@ class Space:
         self.connection = new_connection
 
     #Returns indexes of all adjacent spaces to this tile
+    #In port order: below, right, above, left (skipping any off the board)
     def adjacent_tiles(self):
-        return [0]
+        row, col = divmod(self.index, 6)
+        adjacent = []
+        if row < 5:
+            adjacent.append(self.index + 6)
+        if col < 5:
+            adjacent.append(self.index + 1)
+        if row > 0:
+            adjacent.append(self.index - 6)
+        if col > 0:
+            adjacent.append(self.index - 1)
+        return adjacent
 
     #Returns a list of spaces that are at the end of paths from this space
     def connected_tiles(self):
