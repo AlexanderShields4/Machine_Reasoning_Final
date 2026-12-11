@@ -1,0 +1,10 @@
+Basically I could not get it so that the board has direct tunnels.
+You will have to follow a chain (that sometimes will hop forward which is nice)
+You follow wherever the chain takes and check if a tile has been placed on that space. 
+If not, do not follow any further. Just save position until another tile is placed (make sure you check)
+I think that's all you need to know? Check board_tests with use (Literally just add_tile).
+
+
+I can make a board "follow chain" function so you give a position (space, edge) and return (space, edge) that you end up on
+Will basically follow the above, can also return -1. 
+This will also keep a list of visited to check for loops, but list can be discarded because function! Not keep any memory.

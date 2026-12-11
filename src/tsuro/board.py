@@ -24,7 +24,7 @@ class Space:
         #This gives inside peices and most of outside
         self.edge = False
         self.position = 'm'
-        self.tile_placed = False
+        self.placed_tile = False
         self.connection = [
             (index+6, 5),
             (index+6, 4),
@@ -68,7 +68,7 @@ class Space:
         self.connection = new_connection
 
     def tile_placed(self):
-        self.tile_placed = True
+        self.placed_tile = True
 
     def print_space(self):
         print(self.connection)
