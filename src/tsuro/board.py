@@ -62,16 +62,23 @@ class Space:
 
     #Input a tile and self.connections[i] becomes self.connection(tile[i])
     def tile_placed(self, tile):
-        return 0
+        new_connection = [0]*8
+        for i in range(len(tile)):
+            new_connection[i] = self.connection[tile[i]]
+        self.connection = new_connection
+        tile_set = set()
+        for i in range(len(new_connection)):
+            if(new_connection != -1):
+                tile_set.add(new_connection[i])
+        return tile_set
 
     #Our board should find the connections and update by tile recursively? 
     #Probably not recursively, just need to do this function twice for each tile placed
         #One for each side of each path perhaps
     
     #Should maybe return if the tile was updated at all
-
-    #Like on inside of board we should like, not update at all? That's silly?
     def update_tunnels(self, new_connection):
+        #We can probably not update every connection every time
         self.connection = new_connection
 
     #Returns indexes of all adjacent spaces to this tile
@@ -91,7 +98,15 @@ class Space:
 
     #Returns a list of spaces that are at the end of paths from this space
     def connected_tiles(self):
-        return [0]
+        tiles = set()
+        for i in range(len(self.connection)):
+            if not self.connection[i] == -1:
+                tiles.add(self.connection[i][0])
+
+        return list(tiles)
+
+    def print_space(self):
+        print(self.connection)
             
 class GameBoard:
     def __init__(self): 
@@ -104,13 +119,13 @@ class GameBoard:
     #We here need to add a tile to the gameboard and then update the connections and adjacent tiles
     def add_tile(self, space, tile):
         center_tile = self.board[space]
-        center_tile.tile_placed(tile)
-        spaces_to_update = center_tile.adjacent_tiles()
-        spaces_to_update += center_tile.connected_tiles()
-        spaces_to_update += center_tile
+        update_set = center_tile.tile_placed(tile)
+        # spaces_to_update = set(center_tile.adjacent_tiles())
+        # spaces_to_update.update(center_tile.connected_tiles())
+        # spaces_to_update.append(space)
 
-        for i in range(len(spaces_to_update)):
-            updating_space = self.board[spaces_to_update[i]]
+        for space_index in sorted(spaces_to_update):
+            updating_space = self.board[space_index]
             old_connections = updating_space.connection
             new_connections = [0]*8
             #I think we are going to have a problem with looping back onto the same tile 
@@ -124,6 +139,17 @@ class GameBoard:
                     # if(new_connections[j] == old_connections[j]):
                         #LOOP? PROBABLYU NOT?
             updating_space.update_tunnels(new_connections)
+
+    def print_board(self):
+        for i in range(0, 36):
+            print(f"Tile {i}:")
+            self.board[i].print_space()
+
+    def print_space(self, index):
+        print(f"Tile {index}:")
+        self.board[index].print_space()
+
+
         
 
 
