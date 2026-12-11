@@ -96,14 +96,23 @@ class GameBoard:
         center_tile.tile_placed(tile)
         spaces_to_update = center_tile.adjacent_tiles()
         spaces_to_update += center_tile.connected_tiles()
+        spaces_to_update += center_tile
 
         for i in range(len(spaces_to_update)):
             updating_space = self.board[spaces_to_update[i]]
             old_connections = updating_space.connection
             new_connections = [0]*8
+            #I think we are going to have a problem with looping back onto the same tile 
             for j in range(len(old_connections)):
-                if(old_connections[j][0] == -1):
-                    new_connections[j] == (-1)
+                if(old_connections[j] == -1):
+                    new_connections[j] = -1
                 else:
+                    #Loop check perhaps?
                     space = self.board[old_connections[j][0]]
+                    new_connections[j] = space.connection[old_connections[j][1]]
+                    # if(new_connections[j] == old_connections[j]):
+                        #LOOP? PROBABLYU NOT?
+            updating_space.update_tunnels(new_connections)
+        
+
 
