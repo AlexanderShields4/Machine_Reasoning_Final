@@ -11,9 +11,12 @@
     #Rest of them point at the next tile they share the exit with on the init
         #Prolly like a tuple [tile, position]
 #Each time a time is place it replaces the tuples with tuples that they now tunnel to
-    #If there is a loop, we can make the tile -1 and if -1 and a peice is there kill it
+    #If there is a loop, we can make the tile -2 and if -2 and a peice is there kill 
+    #the program
+        #Or just whatever i dont care
+    #Exits are just -1? Can we even do an int and compare? idk
 
-class Tile:
+class Space:
 
     def __init__(self, index):
         self.index = index
@@ -34,23 +37,23 @@ class Tile:
         #Top row
         if index <= 5:
             self.edge = True
-            self.connection[4] = -1
-            self.connection[5] = -1
+            self.connection[4] = (-1)
+            self.connection[5] = (-1)
         #Bottom row
         if index >= 30:
             self.edge = True
-            self.connection[0] = -1
-            self.connection[1] = -1
+            self.connection[0] = (-1)
+            self.connection[1] = (-1)
         #Left side
         if index%6 == 0:
             self.edge = True
-            self.connection[6] = -1
-            self.connection[7] = -1
+            self.connection[6] = (-1)
+            self.connection[7] = (-1)
         #Right side
         if (index+1)%6 == 0:
             self.edge = True
-            self.connection[3] = -1
-            self.connection[4] = -1
+            self.connection[3] = (-1)
+            self.connection[4] = (-1)
 
     #Input a tile and self.connections[i] becomes self.connection(tile[i])
     def tile_placed(self, tile):
@@ -68,4 +71,4 @@ class GameBoard:
         self.board = []
 
         for i in range(0, 36):
-            self.board.append(Tile(i))
+            self.board.append(Space(i))
