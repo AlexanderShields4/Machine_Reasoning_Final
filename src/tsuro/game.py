@@ -6,7 +6,7 @@ import json
 import random
 
 from tsuro.board import GameBoard
-from tsuro.players import Player, deal, game_result, start_spots, take_turn
+from tsuro.players import HAND_SIZE, Player, game_result, start_spots, take_turn
 from tsuro.tiles import TileBag, load_tiles
 
 #Tile ids are line order in tileArray.txt, same as the viewer
@@ -19,6 +19,12 @@ class Game:
         self.rng = random.Random(seed)
         self.board = GameBoard()
         self.bag = TileBag(seed=seed)
+        #Deal before anyone picks a start spot, so players see their tiles first (as in the rules)
+        #Same order as deal(): one tile each, three times
+        self.hands = [[], []]
+        for _ in range(HAND_SIZE):
+            for hand in self.hands:
+                hand.append(self.bag.draw())
         self.agents = agents
         self.players = []
         self.turn = 0
@@ -37,15 +43,15 @@ class Game:
         taken = [p.position for p in self.players]
         return [spot for spot in start_spots(self.board) if spot not in taken]
 
-    #Put the next player's marker on an edge spot. Once both are placed, deal the tiles
+    #Put the next player's marker on an edge spot; they pick up the hand dealt to them
     def add_player(self, space, port):
         if (space, port) not in self.free_start_spots():
             raise ValueError(f"({space}, {port}) is not a free spot on the edge of the board")
         index = len(self.players)
-        self.players.append(Player(f"Player {index + 1}", space, port))
+        player = Player(f"Player {index + 1}", space, port)
+        player.hand = self.hands[index]
+        self.players.append(player)
         self.record["start"].append({"player": f"p{index + 1}", "space": space, "port": port})
-        if len(self.players) == 2:
-            deal(self.players, self.bag)
 
     #Whose turn it is
     def active(self):

@@ -34,12 +34,11 @@ def state():
     else:
         outcome = {"kind": "playing"}
 
-    human = game.players[HUMAN] if game.players else None
     return {
         "phase": phase,
         "record": game.record,
         "startSpots": game.free_start_spots() if phase == "start" else [],
-        "hand": [{"tile": ALL_TILES.index(t), "ports": t} for t in human.hand] if human else [],
+        "hand": [{"tile": ALL_TILES.index(t), "ports": t} for t in game.hands[HUMAN]],
         "bag": len(game.bag),
         "result": outcome,
         #Where Python says each marker is (the viewer compares this with its own replay)
