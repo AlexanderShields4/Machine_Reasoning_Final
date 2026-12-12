@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "title": "Random vs random",
+ "players": [
+  {
+   "id": "p1",
+   "name": "Player 1",
+   "agent": "random"
+  },
+  {
+   "id": "p2",
+   "name": "Player 2",
+   "agent": "random"
+  }
+ ],
+ "start": [
+  {
+   "player": "p1",
+   "space": 12,
+   "port": 6
+  },
+  {
+   "player": "p2",
+   "space": 11,
+   "port": 3
+  }
+ ],
+ "moves": [
+  {
+   "player": "p1",
+   "tile": 2,
+   "rotation": 1
+  },
+  {
+   "player": "p2",
+   "tile": 11,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 1,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 7,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 30,
+   "rotation": 0
+  },
+  {
+   "player": "p2",
+   "tile": 14,
+   "rotation": 0
+  },
+  {
+   "player": "p1",
+   "tile": 26,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 5,
+   "rotation": 2
+  },
+  {
+   "player": "p1",
+   "tile": 10,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 4,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 0,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 3,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 8,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 12,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 29,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 13,
+   "rotation": 1
+  }
+ ]
+}
