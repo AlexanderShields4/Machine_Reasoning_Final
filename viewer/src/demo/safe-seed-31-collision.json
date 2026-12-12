@@ -1,0 +1,270 @@
+{
+ "version": 1,
+ "title": "Safe bot vs safe bot: draw by collision (seed 31)",
+ "players": [
+  {
+   "id": "p1",
+   "name": "Player 1",
+   "agent": "safe"
+  },
+  {
+   "id": "p2",
+   "name": "Player 2",
+   "agent": "safe"
+  }
+ ],
+ "start": [
+  {
+   "player": "p1",
+   "space": 0,
+   "port": 4
+  },
+  {
+   "player": "p2",
+   "space": 29,
+   "port": 3
+  }
+ ],
+ "moves": [
+  {
+   "player": "p1",
+   "tile": 0,
+   "rotation": 1,
+   "hand": [
+    0,
+    7,
+    4
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 25,
+   "rotation": 2,
+   "hand": [
+    30,
+    25,
+    21
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 4,
+   "rotation": 0,
+   "hand": [
+    7,
+    4,
+    1
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 33,
+   "rotation": 3,
+   "hand": [
+    30,
+    21,
+    33
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 7,
+   "rotation": 1,
+   "hand": [
+    7,
+    1,
+    3
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 30,
+   "rotation": 2,
+   "hand": [
+    30,
+    21,
+    17
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 1,
+   "rotation": 1,
+   "hand": [
+    1,
+    3,
+    32
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 22,
+   "rotation": 0,
+   "hand": [
+    21,
+    17,
+    22
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 3,
+   "rotation": 3,
+   "hand": [
+    3,
+    32,
+    27
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 23,
+   "rotation": 3,
+   "hand": [
+    21,
+    17,
+    23
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 32,
+   "rotation": 2,
+   "hand": [
+    32,
+    27,
+    28
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 21,
+   "rotation": 2,
+   "hand": [
+    21,
+    17,
+    20
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 29,
+   "rotation": 3,
+   "hand": [
+    27,
+    28,
+    29
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 17,
+   "rotation": 0,
+   "hand": [
+    17,
+    20,
+    24
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 14,
+   "rotation": 3,
+   "hand": [
+    27,
+    28,
+    14
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 20,
+   "rotation": 0,
+   "hand": [
+    20,
+    24,
+    13
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 27,
+   "rotation": 1,
+   "hand": [
+    27,
+    28,
+    26
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 24,
+   "rotation": 3,
+   "hand": [
+    24,
+    13,
+    9
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 26,
+   "rotation": 1,
+   "hand": [
+    28,
+    26,
+    19
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 12,
+   "rotation": 0,
+   "hand": [
+    13,
+    9,
+    12
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 34,
+   "rotation": 2,
+   "hand": [
+    28,
+    19,
+    34
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 6,
+   "rotation": 0,
+   "hand": [
+    13,
+    9,
+    6
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 28,
+   "rotation": 2,
+   "hand": [
+    28,
+    19,
+    5
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 13,
+   "rotation": 1,
+   "hand": [
+    13,
+    9,
+    16
+   ]
+  }
+ ]
+}

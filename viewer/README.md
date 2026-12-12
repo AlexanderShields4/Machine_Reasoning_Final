@@ -18,7 +18,7 @@ npm run dev                        # open the printed localhost address
 - `npm test` checks the viewer against the Python project (same 35 tiles in the same order as
   `src/tsuro/tileArray.txt`, same rotation rule, same board and port numbering) and checks the replay rules.
 - The games under Replay are in `src/demo/`, saved by the Python code:
-  `uv run python -m tsuro.main 265 viewer/src/demo/random-seed-265.json` (run from the repo root).
+  `uv run python -m tsuro.main 0 viewer/src/demo/safe-seed-0-win.json --p1 safe --p2 safe` (run from the repo root).
 - `npm run build` makes a static site in `dist/`.
 - Add `?sheet` to the address to see all 35 tiles in every rotation.
 
@@ -26,7 +26,7 @@ Play: click a dot on the edge to start, pick a tile (1–3), rotate it (Q and E)
 **Place tile**. The dashed line shows where the tile would take you before you place it.
 
 Replay: ← and → step through moves, space plays and pauses, Home and End jump to the start and end.
-Links keep the game and move, e.g. `?game=random-seed-265&move=10`.
+Links keep the game and move, e.g. `?game=safe-seed-0-win&move=10`.
 
 ## Game files
 
