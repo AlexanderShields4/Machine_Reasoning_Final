@@ -46,8 +46,8 @@ class Space:
         if (index+1)%6 == 0:
             self.edge = True
             self.position = 'r'
+            self.connection[2] = (-1)
             self.connection[3] = (-1)
-            self.connection[4] = (-1)
 
     
     #Replace connection with new one

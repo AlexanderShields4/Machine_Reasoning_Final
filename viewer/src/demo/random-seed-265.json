@@ -1,0 +1,140 @@
+{
+ "version": 1,
+ "title": "Random bot vs random bot, seed 265",
+ "players": [
+  {
+   "id": "p1",
+   "name": "Player 1",
+   "agent": "random"
+  },
+  {
+   "id": "p2",
+   "name": "Player 2",
+   "agent": "random"
+  }
+ ],
+ "start": [
+  {
+   "player": "p1",
+   "space": 18,
+   "port": 7
+  },
+  {
+   "player": "p2",
+   "space": 29,
+   "port": 3
+  }
+ ],
+ "moves": [
+  {
+   "player": "p1",
+   "tile": 20,
+   "rotation": 1
+  },
+  {
+   "player": "p2",
+   "tile": 33,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 6,
+   "rotation": 0
+  },
+  {
+   "player": "p2",
+   "tile": 10,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 25,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 28,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 16,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 30,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 8,
+   "rotation": 0
+  },
+  {
+   "player": "p2",
+   "tile": 17,
+   "rotation": 2
+  },
+  {
+   "player": "p1",
+   "tile": 7,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 29,
+   "rotation": 0
+  },
+  {
+   "player": "p1",
+   "tile": 26,
+   "rotation": 0
+  },
+  {
+   "player": "p2",
+   "tile": 21,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 1,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 13,
+   "rotation": 2
+  },
+  {
+   "player": "p1",
+   "tile": 14,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 22,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 5,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 23,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 9,
+   "rotation": 0
+  },
+  {
+   "player": "p2",
+   "tile": 4,
+   "rotation": 1
+  }
+ ]
+}
