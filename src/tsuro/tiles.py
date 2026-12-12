@@ -26,6 +26,20 @@ def rotate(tile, times=1):
         tile = [(tile[(p - 2) % 8] + 2) % 8 for p in range(8)]
     return tile
 
+#return all possible tiles that could be drawn along with their rotation options
+#Return empty array if no tiles are left
+#There will be duplicates hmmmmmm. I'm saying we keep cuz probability right?
+def all_configs(tile_list):
+    if(not tile_list):
+        return []
+    final_list = tile_list.copy()
+    for i in range(len(tile_list)):
+        final_list.append(rotate(tile_list[i], 1))
+        final_list.append(rotate(tile_list[i], 2))
+        final_list.append(rotate(tile_list[i], 3))
+
+    return final_list
+
 
 #The shuffled pile of tiles nobody holds yet
 #Pass a seed to get the same order every time (useful for testing agents)
