@@ -18,6 +18,8 @@ newBoard.add_tile(0, lattice_tile)
 
 newBoard.add_tile(1, death_tile)
 
+new_space = newBoard.traverse(0, 7)
+
 # newBoard.print_space(0)
 # newBoard.print_space(1)
 
@@ -35,6 +37,8 @@ newBoard.add_tile(2, switch_tile)
 # newBoard.print_space(6)
 # newBoard.print_space(7)
 
-newBoard.add_tile(6, lattice_tile)
+newBoard.add_tile(6, orb_tile)
 
-newBoard.print_space(6)
+newBoard.traverse(6, 3)
+
+# newBoard.print_space(6)

@@ -98,6 +98,20 @@ class GameBoard:
 
         center_tile.update_tunnels(new_connections)
 
+    def traverse(self, space, edge):
+        space_edge_map = [(space, edge)]
+        while(self.board[space].placed_tile == True):
+            next = self.board[space].connection[edge]
+            if(next == -1):
+                return -1
+            else:
+                space = next[0]
+                edge = next[1]
+                if((space, edge) in space_edge_map):
+                    exit("ERROR, ATTEMPTING TO TRAVERSE IN LOOP")
+                
+
+        return space, edge
 
     def print_board(self):
         for i in range(0, 36):
