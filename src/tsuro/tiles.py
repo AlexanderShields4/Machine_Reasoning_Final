@@ -33,6 +33,7 @@ class TileBag:
 
     def __init__(self, seed=None):
         self.tiles = load_tiles()
+        self.seed = seed
         random.Random(seed).shuffle(self.tiles)
 
     #Take the top tile, or None if the bag is empty
@@ -40,6 +41,15 @@ class TileBag:
         if not self.tiles:
             return None
         return self.tiles.pop()
+
+    #Shuffle back tiles from eliminated player
+    def add_back(self, tiles):
+        new_tiles = self.tiles + tiles
+        if isinstance(tiles[0], list):
+            random.Random(self.seed).shuffle(new_tiles)
+            self.tiles = new_tiles
+        else:
+            exit("Must pass a list of tiles")
 
     def __len__(self):
         return len(self.tiles)
