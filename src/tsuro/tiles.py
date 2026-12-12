@@ -26,6 +26,20 @@ def rotate(tile, times=1):
         tile = [(tile[(p - 2) % 8] + 2) % 8 for p in range(8)]
     return tile
 
+#return all possible tiles that could be drawn along with their rotation options
+#Return empty array if no tiles are left
+def all_configs(tile_list):
+    final_list = []
+    for i in range(len(tile_list)):
+        tile = set()
+        tile.add(tuple(tile_list[i]))
+        tile.add(tuple(rotate(tile_list[i], 1)))
+        tile.add(tuple(rotate(tile_list[i], 2)))
+        tile.add(tuple(rotate(tile_list[i], 3)))
+        final_list.append(tile)
+
+    return final_list
+
 
 #The shuffled pile of tiles nobody holds yet
 #Pass a seed to get the same order every time (useful for testing agents)
@@ -33,6 +47,7 @@ class TileBag:
 
     def __init__(self, seed=None):
         self.tiles = load_tiles()
+        self.seed = seed
         random.Random(seed).shuffle(self.tiles)
 
     #Take the top tile, or None if the bag is empty
@@ -40,6 +55,15 @@ class TileBag:
         if not self.tiles:
             return None
         return self.tiles.pop()
+
+    #Shuffle back tiles from eliminated player
+    def add_back(self, tiles):
+        new_tiles = self.tiles + tiles
+        if isinstance(tiles[0], list):
+            random.Random(self.seed).shuffle(new_tiles)
+            self.tiles = new_tiles
+        else:
+            exit("Must pass a list of tiles")
 
     def __len__(self):
         return len(self.tiles)
