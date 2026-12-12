@@ -1,7 +1,8 @@
 #Local web server so the viewer can play against a bot
 #Kept outside src/tsuro on purpose: the game logic doesn't know this exists
 #Run (from the repo root): uv run python server/server.py
-#     or pick the bot's agent: uv run python server/server.py --bot random
+#     or pick the default bot: uv run python server/server.py --bot safe
+#     (the viewer can also pick the bot for each new game)
 #     then in another terminal: cd viewer && npm run dev
 #Only listens on this computer (127.0.0.1) and keeps one game at a time
 
@@ -14,16 +15,22 @@ from tsuro.game import ALL_TILES, Game
 
 PORT = 8765
 HUMAN = 0  #you are Player 1 and move first; the bot is Player 2
+BOT = 1
 
 game = None
-bot_name = "random"  #set from --bot when the server starts
+bot_name = "random"  #default bot, set from --bot when the server starts
 bot = None
+last_bot_move = None  #the hand the bot chose from and what it played, so the viewer can show it
+
+
+def tiles(hand):
+    return [{"tile": ALL_TILES.index(t), "ports": t} for t in hand]
 
 
 #Everything the viewer needs to draw the game and your hand
 def state():
     if game is None:
-        return {"phase": "none"}
+        return {"phase": "none", "agents": list(AGENTS)}
     result = game.result()
     if len(game.players) < 2:
         phase = "start"
@@ -43,7 +50,10 @@ def state():
         "phase": phase,
         "record": game.record,
         "startSpots": game.free_start_spots() if phase == "start" else [],
-        "hand": [{"tile": ALL_TILES.index(t), "ports": t} for t in game.hands[HUMAN]],
+        "hand": tiles(game.hands[HUMAN]),
+        #The bot's tiles are hidden in the real game; shown here to watch it decide
+        "bot": {"agent": game.agents[BOT], "hand": tiles(game.hands[BOT]), "lastMove": last_bot_move},
+        "agents": list(AGENTS),
         "bag": len(game.bag),
         "result": outcome,
         #Where Python says each marker is (the viewer compares this with its own replay)
@@ -53,9 +63,13 @@ def state():
 
 
 def new_game(body):
-    global game, bot
-    game = Game(seed=body.get("seed"), agents=("human", bot_name))
-    bot = AGENTS[bot_name]()
+    global game, bot, last_bot_move
+    agent = body.get("agent", bot_name)
+    if agent not in AGENTS:
+        raise ValueError(f"Unknown agent {agent!r}. Choose from: {', '.join(AGENTS)}")
+    game = Game(seed=body.get("seed"), agents=("human", agent))
+    bot = AGENTS[agent]()
+    last_bot_move = None
 
 
 #You pick your start spot, then the bot picks from the free ones
@@ -66,6 +80,7 @@ def start(body):
 
 #You play a tile, then the bot answers right away (unless the game just ended)
 def move(body):
+    global last_bot_move
     if len(game.players) < 2:
         raise ValueError("Pick a start spot first")
     if game.result() is not None:
@@ -79,7 +94,10 @@ def move(body):
         raise ValueError("rotation must be 0 to 3")
     game.play(hand_index, rotation)
     if game.result() is None:
-        game.play(*bot.choose_move(game, game.active()))
+        hand = tiles(game.hands[BOT])  #before it plays and draws
+        hand_index, rotation = bot.choose_move(game, game.active())
+        game.play(hand_index, rotation)
+        last_bot_move = {"turn": game.turn, "hand": hand, "handIndex": hand_index, "rotation": rotation}
 
 
 ACTIONS = {"/api/new": new_game, "/api/start": start, "/api/move": move}
