@@ -52,7 +52,14 @@ class Expectimax:
 
     #Just doing looking one ahead to see if it dies
     def choose_move_helper(self, game, player):
-        #If I or opponent is dead, return 1 or -1
+        res = game.result()
+        if res is not None:
+            if res == "draw":
+                return 0
+            if res == player:
+                return 1
+            else:
+                return -1
         #This is assuming that the opponent has the worst possible tiles for us
         #For each possible opponent move
             #Create a new board state
