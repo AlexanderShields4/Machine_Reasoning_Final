@@ -14,12 +14,11 @@ class Player:
         self.alive = True
 
     #Ask the board where this player's path ends and move them there
-    #Relies on board.path_end(space, port) -> (space, port) or EXIT
-        #Needs to be written in board.py using the tunnel connections
+    #board.traverse(space, port) returns the (space, port) they end up facing, or EXIT
     def move(self, board):
         if not self.alive:
             return
-        end = board.path_end(*self.position)
+        end = board.traverse(*self.position)
         if end == EXIT:
             self.alive = False
         else:
