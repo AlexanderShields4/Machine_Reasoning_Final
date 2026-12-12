@@ -28,15 +28,15 @@ def rotate(tile, times=1):
 
 #return all possible tiles that could be drawn along with their rotation options
 #Return empty array if no tiles are left
-#There will be duplicates hmmmmmm. I'm saying we keep cuz probability right?
 def all_configs(tile_list):
-    if(not tile_list):
-        return []
-    final_list = tile_list.copy()
+    final_list = []
     for i in range(len(tile_list)):
-        final_list.append(rotate(tile_list[i], 1))
-        final_list.append(rotate(tile_list[i], 2))
-        final_list.append(rotate(tile_list[i], 3))
+        tile = set()
+        tile.add(tuple(tile_list[i]))
+        tile.add(tuple(rotate(tile_list[i], 1)))
+        tile.add(tuple(rotate(tile_list[i], 2)))
+        tile.add(tuple(rotate(tile_list[i], 3)))
+        final_list.append(tile)
 
     return final_list
 
