@@ -17,3 +17,18 @@ export const IconTheme = () => (
     <path d="M10 3.75a6.25 6.25 0 0 1 0 12.5z" />
   </Svg>
 );
+/** Quarter turn clockwise; the left version is its mirror image. */
+export const IconRotateRight = () => (
+  <Svg>
+    <path className="icon-stroke" d="M10 4.25a5.75 5.75 0 1 1-5.6 4.45" />
+    <path d="M9.25 1.5 13 4.25 9.25 7z" />
+  </Svg>
+);
+export const IconRotateLeft = () => (
+  <Svg>
+    <g transform="matrix(-1 0 0 1 20 0)">
+      <path className="icon-stroke" d="M10 4.25a5.75 5.75 0 1 1-5.6 4.45" />
+      <path d="M9.25 1.5 13 4.25 9.25 7z" />
+    </g>
+  </Svg>
+);

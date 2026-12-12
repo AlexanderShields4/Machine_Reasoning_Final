@@ -9,7 +9,30 @@ interface Props {
   states: GameState[];
   turn: number;
   colors: Record<string, string>;
-  onSelect: (turn: number) => void;
+  /** Leave out to show the list without jumping to moves (play mode). */
+  onSelect?: (turn: number) => void;
+}
+
+interface RowProps {
+  turn: number;
+  current: number;
+  onSelect?: (turn: number) => void;
+  activeRef: React.RefObject<HTMLElement | null>;
+  children: React.ReactNode;
+}
+
+function Row({ turn, current, onSelect, activeRef, children }: RowProps) {
+  const isCurrent = turn === current;
+  const ref = isCurrent ? (activeRef as React.RefObject<never>) : undefined;
+  return onSelect ? (
+    <button ref={ref} className="move" aria-current={isCurrent ? "step" : undefined} onClick={() => onSelect(turn)}>
+      {children}
+    </button>
+  ) : (
+    <div ref={ref} className="move move-static" aria-current={isCurrent ? "step" : undefined}>
+      {children}
+    </div>
+  );
 }
 
 const nameOf = (record: GameRecord, id: string) => record.players.find((p) => p.id === id)?.name ?? id;
@@ -25,7 +48,7 @@ function note(record: GameRecord, before: GameState, after: GameState): string {
 }
 
 export function MoveList({ record, states, turn, colors, onSelect }: Props) {
-  const active = useRef<HTMLButtonElement>(null);
+  const active = useRef<HTMLElement>(null);
   const list = useRef<HTMLElement>(null);
 
   // Keep the current move in view by scrolling the list only, never the page.
@@ -42,26 +65,26 @@ export function MoveList({ record, states, turn, colors, onSelect }: Props) {
     <nav className="moves" aria-label="Moves" ref={list}>
       <ol>
         <li>
-          <button ref={turn === 0 ? active : undefined} className="move" aria-current={turn === 0 ? "step" : undefined} onClick={() => onSelect(0)}>
+          <Row turn={0} current={turn} onSelect={onSelect} activeRef={active}>
             <span className="move-n" />
             <span className="move-start">Start</span>
             <span className="move-note">
               {states[0]!.players.map((p) => `${nameOf(record, p.id)} ${squareName(p.start.sq)}`).join(", ")}
             </span>
-          </button>
+          </Row>
         </li>
         {record.moves.map((m, i) => {
           const after = states[i + 1]!;
           const n = i + 1;
           return (
             <li key={n}>
-              <button ref={turn === n ? active : undefined} className="move" aria-current={turn === n ? "step" : undefined} onClick={() => onSelect(n)}>
+              <Row turn={n} current={turn} onSelect={onSelect} activeRef={active}>
                 <span className="move-n">{n}</span>
                 <span className="move-chip" style={{ background: colors[m.player] }} aria-label={nameOf(record, m.player)} />
                 <TileThumb ports={after.board[after.lastPlaced!]!.ports} />
                 <span className="move-sq">{squareName(after.lastPlaced!)}</span>
                 <span className="move-note">{note(record, states[i]!, after)}</span>
-              </button>
+              </Row>
             </li>
           );
         })}

@@ -1,26 +1,32 @@
-# Tsuro replay viewer
+# Tsuro viewer
 
-A standalone web app for watching 2-player Tsuro games between agents. It is separate from the
-Python solver: nothing in `src/tsuro/` imports it, and it only reads game files.
+A standalone web app for playing against the Python random bot and replaying games. It is separate
+from the Python solver: nothing in `src/tsuro/` imports it. In Play it talks to `server/server.py`,
+which runs the real Python game; in Replay it reads game files.
 
 ## Run it
 
 Needs Node 20 or newer.
 
 ```bash
+uv run python server/server.py     # from the repo root, only needed for Play
 cd viewer
 npm install
-npm run dev        # open the printed localhost address
+npm run dev                        # open the printed localhost address
 ```
 
 - `npm test` checks the viewer against the Python project (same 35 tiles in the same order as
   `src/tsuro/tileArray.txt`, same rotation rule, same board and port numbering) and checks the replay rules.
-- `npm run demo` regenerates the demo games in `src/demo/`.
+- The games under Replay are in `src/demo/`, saved by the Python code:
+  `uv run python -m tsuro.main 265 viewer/src/demo/random-seed-265.json` (run from the repo root).
 - `npm run build` makes a static site in `dist/`.
 - Add `?sheet` to the address to see all 35 tiles in every rotation.
 
-Controls: ← and → step through moves, space plays and pauses, Home and End jump to the start and end.
-Links keep the game and move, e.g. `?game=greedy-vs-random&move=10`.
+Play: click a dot on the edge to start, pick a tile (1–3), rotate it (Q and E), and press Enter or
+**Place tile**. The dashed line shows where the tile would take you before you place it.
+
+Replay: ← and → step through moves, space plays and pauses, Home and End jump to the start and end.
+Links keep the game and move, e.g. `?game=random-seed-265&move=10`.
 
 ## Game files
 
@@ -31,9 +37,9 @@ rules it is always the empty square in front of the player placing it.
 ```json
 {
   "version": 1,
-  "title": "Greedy vs random",
+  "title": "You vs the random bot",
   "players": [
-    { "id": "p1", "name": "Player 1", "agent": "greedy" },
+    { "id": "p1", "name": "Player 1", "agent": "human" },
     { "id": "p2", "name": "Player 2", "agent": "random" }
   ],
   "start": [

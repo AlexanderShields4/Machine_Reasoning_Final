@@ -72,3 +72,13 @@ export function edgeTick(sq: number, port: number, length: number): string {
   const [nx, ny] = INWARD[sideOf(port)]!;
   return `M${fmt(x - nx * 4)} ${fmt(y - ny * 4)} L${fmt(x - nx * (4 + length))} ${fmt(y - ny * (4 + length))}`;
 }
+
+/** The square under a point on the screen, or null if it's off the grid. */
+export function squareAtScreen(svg: SVGSVGElement, clientX: number, clientY: number): number | null {
+  const m = svg.getScreenCTM();
+  if (!m) return null;
+  const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+  const span = 6 * CELL;
+  if (p.x < 0 || p.y < 0 || p.x >= span || p.y >= span) return null;
+  return Math.floor(p.y / CELL) * 6 + Math.floor(p.x / CELL);
+}

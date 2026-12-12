@@ -1,45 +1,55 @@
 {
  "version": 1,
- "title": "Greedy vs greedy",
+ "title": "Random bot vs random bot, seed 556",
  "players": [
   {
    "id": "p1",
    "name": "Player 1",
-   "agent": "greedy"
+   "agent": "random"
   },
   {
    "id": "p2",
    "name": "Player 2",
-   "agent": "greedy"
+   "agent": "random"
   }
  ],
  "start": [
   {
    "player": "p1",
-   "space": 29,
-   "port": 2
+   "space": 35,
+   "port": 0
   },
   {
    "player": "p2",
-   "space": 30,
-   "port": 0
+   "space": 29,
+   "port": 2
   }
  ],
  "moves": [
   {
    "player": "p1",
-   "tile": 9,
-   "rotation": 0
+   "tile": 30,
+   "rotation": 3
   },
   {
    "player": "p2",
-   "tile": 28,
-   "rotation": 1
+   "tile": 27,
+   "rotation": 2
   },
   {
    "player": "p1",
-   "tile": 15,
+   "tile": 0,
    "rotation": 1
+  },
+  {
+   "player": "p2",
+   "tile": 33,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 1,
+   "rotation": 3
   },
   {
    "player": "p2",
@@ -48,73 +58,68 @@
   },
   {
    "player": "p1",
-   "tile": 14,
-   "rotation": 2
+   "tile": 16,
+   "rotation": 3
   },
   {
    "player": "p2",
-   "tile": 31,
-   "rotation": 1
-  },
-  {
-   "player": "p1",
-   "tile": 26,
-   "rotation": 1
-  },
-  {
-   "player": "p2",
-   "tile": 6,
-   "rotation": 2
-  },
-  {
-   "player": "p1",
-   "tile": 23,
-   "rotation": 0
-  },
-  {
-   "player": "p2",
-   "tile": 24,
+   "tile": 18,
    "rotation": 0
   },
   {
    "player": "p1",
-   "tile": 27,
-   "rotation": 0
-  },
-  {
-   "player": "p2",
-   "tile": 0,
-   "rotation": 2
-  },
-  {
-   "player": "p1",
-   "tile": 8,
-   "rotation": 0
-  },
-  {
-   "player": "p2",
-   "tile": 34,
-   "rotation": 0
-  },
-  {
-   "player": "p1",
-   "tile": 30,
-   "rotation": 0
-  },
-  {
-   "player": "p2",
    "tile": 29,
    "rotation": 0
   },
   {
+   "player": "p2",
+   "tile": 12,
+   "rotation": 0
+  },
+  {
    "player": "p1",
-   "tile": 11,
-   "rotation": 1
+   "tile": 5,
+   "rotation": 2
   },
   {
    "player": "p2",
-   "tile": 13,
+   "tile": 2,
+   "rotation": 1
+  },
+  {
+   "player": "p1",
+   "tile": 19,
+   "rotation": 3
+  },
+  {
+   "player": "p2",
+   "tile": 28,
    "rotation": 0
+  },
+  {
+   "player": "p1",
+   "tile": 8,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 21,
+   "rotation": 2
+  },
+  {
+   "player": "p1",
+   "tile": 11,
+   "rotation": 2
+  },
+  {
+   "player": "p2",
+   "tile": 15,
+   "rotation": 3
+  },
+  {
+   "player": "p1",
+   "tile": 26,
+   "rotation": 2
   }
  ]
 }

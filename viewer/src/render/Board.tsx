@@ -1,5 +1,5 @@
-import type { GameState, PlayerState } from "../model/engine";
-import { EDGE_POINTS, SIZE, SQUARES, sideOf } from "../model/ports";
+import type { GameState, PlayerState, Segment } from "../model/engine";
+import { EDGE_POINTS, SIZE, SQUARES, sideOf, squareName } from "../model/ports";
 import { CELL, edgeTick, pointXY, squareOrigin, trailPath } from "./geometry";
 import { Tile } from "./Tile";
 
@@ -7,6 +7,14 @@ const SPAN = SIZE * CELL;
 const FRAME = 16; // board border around the grid
 const MARGIN = FRAME + 38; // room for coordinates and markers that left the board
 const OUTWARD: Record<string, [number, number]> = { bottom: [0, 1], right: [1, 0], top: [0, -1], left: [-1, 0] };
+
+/** A tile you are about to place, and where it would take each marker facing it. */
+export interface Preview {
+  sq: number;
+  ports: readonly number[];
+  color: string;
+  paths: { color: string; trail: Segment[] }[];
+}
 
 interface Props {
   state: GameState;
@@ -18,11 +26,21 @@ interface Props {
   /** Seconds per tile travelled while animating. */
   pace: number;
   label: string;
+  /** Play mode: free start points you can click. */
+  startSpots?: [number, number][];
+  onPickStart?: (sq: number, port: number) => void;
+  /** Play mode: the tile you are about to place. */
+  preview?: Preview | null;
+  /** Play mode: a dragged tile is over the square it can be dropped on. */
+  dropReady?: boolean;
+  /** Lets the play screen turn pointer positions into squares while dragging. */
+  svgRef?: React.Ref<SVGSVGElement>;
 }
 
-export function Board({ state, colors, placedBy, animate, pace, label }: Props) {
+export function Board({ state, colors, placedBy, animate, pace, label, startSpots, onPickStart, preview, dropReady, svgRef }: Props) {
   return (
     <svg
+      ref={svgRef}
       className="board"
       viewBox={`${-MARGIN} ${-MARGIN} ${SPAN + 2 * MARGIN} ${SPAN + 2 * MARGIN}`}
       role="img"
@@ -56,9 +74,30 @@ export function Board({ state, colors, placedBy, animate, pace, label }: Props) 
         />
       )}
 
+      {preview && (
+        <g className="tile-preview">
+          <Tile ports={preview.ports} x={squareOrigin(preview.sq)[0]} y={squareOrigin(preview.sq)[1]} />
+          <rect
+            className={`preview-outline${dropReady ? " preview-outline-ready" : ""}`}
+            x={squareOrigin(preview.sq)[0] + 1.5}
+            y={squareOrigin(preview.sq)[1] + 1.5}
+            width={CELL - 3}
+            height={CELL - 3}
+            rx={8}
+            style={{ stroke: preview.color }}
+          />
+        </g>
+      )}
+
       {state.players.map((p) => (
         <Trail key={p.id} player={p} fresh={state.fresh[p.id] ?? []} color={colors[p.id]!} animate={animate} turn={state.turn} pace={pace} />
       ))}
+      {preview?.paths.map((path, i) =>
+        path.trail.length > 0 ? (
+          <path key={i} className="preview-path" d={trailPath(path.trail)} style={{ stroke: path.color }} />
+        ) : null,
+      )}
+
       {state.players.map((p) => (
         <Marker
           key={`${p.id}-${state.turn}`}
@@ -67,9 +106,53 @@ export function Board({ state, colors, placedBy, animate, pace, label }: Props) 
           delay={animate ? (state.fresh[p.id]?.length ?? 0) * pace : 0}
         />
       ))}
+
+      {startSpots && onPickStart && (
+        <g className="start-spots">
+          {startSpots.map(([sq, port]) => {
+            const [x, y] = offBoard(sq, port);
+            const pick = () => onPickStart(sq, port);
+            return (
+              <g
+                key={`${sq}-${port}`}
+                className="start-spot"
+                transform={`translate(${x} ${y})`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Start at ${describePoint(sq, port)}`}
+                onClick={pick}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    pick();
+                  }
+                }}
+              >
+                <circle className="start-hit" r={15} />
+                <circle className="start-dot" r={8} />
+              </g>
+            );
+          })}
+        </g>
+      )}
     </svg>
   );
 }
+
+/** Just outside the frame, level with an edge point. */
+function offBoard(sq: number, port: number): [number, number] {
+  const [x, y] = pointXY(sq, port);
+  const [ox, oy] = OUTWARD[sideOf(port)]!;
+  return [x + ox * FRAME, y + oy * FRAME];
+}
+
+const POINT_NAMES = [
+  "bottom edge, left point", "bottom edge, right point",
+  "right edge, lower point", "right edge, upper point",
+  "top edge, right point", "top edge, left point",
+  "left edge, upper point", "left edge, lower point",
+];
+const describePoint = (sq: number, port: number) => `${squareName(sq)}, ${POINT_NAMES[port]}`;
 
 function Coordinates() {
   const cols = "ABCDEF".split("");
@@ -117,13 +200,8 @@ function Trail({ player, fresh, color, animate, turn, pace }: TrailProps) {
 }
 
 function Marker({ player, color, delay }: { player: PlayerState; color: string; delay: number }) {
-  let [x, y] = pointXY(player.at.sq, player.at.port);
-  if (!player.alive) {
-    // Show where the path left the board, just outside the frame.
-    const [ox, oy] = OUTWARD[sideOf(player.at.port)]!;
-    x += ox * FRAME;
-    y += oy * FRAME;
-  }
+  // Once out, show where the path left the board, just outside the frame.
+  const [x, y] = player.alive ? pointXY(player.at.sq, player.at.port) : offBoard(player.at.sq, player.at.port);
   return (
     <g
       className={`marker${player.alive ? "" : " marker-out"}${delay ? " marker-arrive" : ""}`}
