@@ -79,10 +79,6 @@ class Game:
         self.record["moves"].append({"player": f"p{self.turn % 2 + 1}", "tile": tile_id, "rotation": rotation})
         self.turn += 1
 
-    #The random bot: any tile from the hand, any rotation
-    def random_move(self):
-        return self.rng.randrange(len(self.active().hand)), self.rng.randrange(4)
-
     def save(self, path):
         with open(path, "w") as f:
             json.dump(self.record, f, indent=1)

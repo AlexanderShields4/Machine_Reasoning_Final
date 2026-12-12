@@ -1,18 +1,23 @@
-#Local web server so the viewer can play against the random bot
+#Local web server so the viewer can play against a bot
 #Kept outside src/tsuro on purpose: the game logic doesn't know this exists
 #Run (from the repo root): uv run python server/server.py
+#     or pick the bot's agent: uv run python server/server.py --bot random
 #     then in another terminal: cd viewer && npm run dev
 #Only listens on this computer (127.0.0.1) and keeps one game at a time
 
+import argparse
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+from tsuro.agents import AGENTS
 from tsuro.game import ALL_TILES, Game
 
 PORT = 8765
 HUMAN = 0  #you are Player 1 and move first; the bot is Player 2
 
 game = None
+bot_name = "random"  #set from --bot when the server starts
+bot = None
 
 
 #Everything the viewer needs to draw the game and your hand
@@ -48,14 +53,15 @@ def state():
 
 
 def new_game(body):
-    global game
-    game = Game(seed=body.get("seed"), agents=("human", "random"))
+    global game, bot
+    game = Game(seed=body.get("seed"), agents=("human", bot_name))
+    bot = AGENTS[bot_name]()
 
 
-#You pick your start spot, then the bot picks a random free one
+#You pick your start spot, then the bot picks from the free ones
 def start(body):
     game.add_player(body["space"], body["port"])
-    game.add_player(*game.rng.choice(game.free_start_spots()))
+    game.add_player(*bot.choose_start(game, game.free_start_spots()))
 
 
 #You play a tile, then the bot answers right away (unless the game just ended)
@@ -73,7 +79,7 @@ def move(body):
         raise ValueError("rotation must be 0 to 3")
     game.play(hand_index, rotation)
     if game.result() is None:
-        game.play(*game.random_move())
+        game.play(*bot.choose_move(game, game.active()))
 
 
 ACTIONS = {"/api/new": new_game, "/api/start": start, "/api/move": move}
@@ -113,5 +119,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Tsuro server running on http://127.0.0.1:{PORT} (Ctrl+C to stop)")
+    parser = argparse.ArgumentParser(description="Local server for playing Tsuro in the viewer")
+    parser.add_argument("--bot", default="random", choices=AGENTS, help="the bot's agent")
+    bot_name = parser.parse_args().bot
+    print(f"Tsuro server running on http://127.0.0.1:{PORT} against the {bot_name} bot (Ctrl+C to stop)")
     HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
