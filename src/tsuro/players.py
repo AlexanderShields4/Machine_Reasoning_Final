@@ -3,7 +3,10 @@
 #When a tile is placed on the player's space, they ride the path to its end
 #If the path ends at an exit (-1) the player is out
 
+from tsuro.tiles import rotate
+
 EXIT = -1
+HAND_SIZE = 3
 
 
 class Player:
@@ -12,6 +15,14 @@ class Player:
         self.name = name
         self.position = (space, port)
         self.alive = True
+        #Tiles this player is holding (up to HAND_SIZE)
+        self.hand = []
+
+    #Take a tile from the bag if there is one left
+    def draw(self, bag):
+        tile = bag.draw()
+        if tile is not None:
+            self.hand.append(tile)
 
     #Ask the board where this player's path ends and move them there
     #board.traverse(space, port) returns the (space, port) they end up facing, or EXIT
@@ -40,17 +51,29 @@ def space_in_front(player):
     return player.position[0]
 
 
-#the active player places a tile on the space in front of them, then moves
+#Start of the game: every player draws HAND_SIZE tiles
+def deal(players, bag):
+    for _ in range(HAND_SIZE):
+        for player in players:
+            player.draw(bag)
+
+
+#One turn: the active player picks a tile from their hand (by index) and a rotation (0-3),
+#places it on the space in front of them, then moves
 #The other player only moves if their marker faces that same space
 #Collisions need no special case: two paths that meet run back along each
 #other's trails to the edge, so both players hit EXIT and it's a draw
-def take_turn(board, players, active, tile):
+#Afterwards the active player draws a new tile, so they hold 3 again (if they're still in)
+def take_turn(board, players, active, hand_index, rotation, bag):
+    tile = rotate(active.hand.pop(hand_index), rotation)
     space = space_in_front(active)
     board.add_tile(space, tile)
     active.move(board)
     for player in players:
         if player is not active and player.alive and space_in_front(player) == space:
             player.move(board)
+    if active.alive:
+        active.draw(bag)
 
 
 def alive_players(players):
