@@ -1,0 +1,45 @@
+#Tiles: loading them, rotating them, and the bag players draw from
+#A tile is a length 8 list where tile[p] is the port that port p connects to
+#Same port numbering as board.py: 0-1 bottom, 2-3 right, 4-5 top, 6-7 left
+
+import ast
+import random
+from pathlib import Path
+
+TILE_FILE = Path(__file__).parent / "tileArray.txt"
+
+
+#Read the 35 tiles from tileArray.txt (every line that starts with '[')
+def load_tiles(path=TILE_FILE):
+    tiles = []
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            tiles.append(ast.literal_eval(line))
+    return tiles
+
+
+#Turn a tile a quarter turn, `times` times (rule from tileArray.txt):
+#move every number two places to the right, then add 2 to each (mod 8)
+def rotate(tile, times=1):
+    for _ in range(times % 4):
+        tile = [(tile[(p - 2) % 8] + 2) % 8 for p in range(8)]
+    return tile
+
+
+#The shuffled pile of tiles nobody holds yet
+#Pass a seed to get the same order every time (useful for testing agents)
+class TileBag:
+
+    def __init__(self, seed=None):
+        self.tiles = load_tiles()
+        random.Random(seed).shuffle(self.tiles)
+
+    #Take the top tile, or None if the bag is empty
+    def draw(self):
+        if not self.tiles:
+            return None
+        return self.tiles.pop()
+
+    def __len__(self):
+        return len(self.tiles)
