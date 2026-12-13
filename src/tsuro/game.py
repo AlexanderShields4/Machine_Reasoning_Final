@@ -83,7 +83,6 @@ class Game:
         if self.result() is not None:
             raise ValueError("The game is over")
         active = self.active()
-        #FAKE TAKE TURN HERE
         space = space_in_front(active)
         self.board.add_tile(space, tile)
         active.move(self.board)

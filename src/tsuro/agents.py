@@ -7,7 +7,7 @@
 
 import copy
 
-from tsuro.tiles import all_configs, rotate
+from tsuro.tiles import rotate
 
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
@@ -30,6 +30,13 @@ class Expectimax:
     #JAMES REMEMBER get rid of the worst two probabilities for opponent because they wont pick that tile
     def choose_move(self, game, player):
         highest_success = (-1, (0,0))
+        #Get all tiles that arent in my hand
+        tiles = copy.deepcopy(game.bag.tiles)
+        for op in game.players:
+            if op is not player and op.alive:
+                tiles = tiles + copy.deepcopy(op.hand)
+        #Get length of tiles that could be drawn
+        og_tiles_len = len(tiles)
         for i, tile in enumerate(player.hand):
             seen = set()
             for rots in range(4):
@@ -39,8 +46,28 @@ class Expectimax:
                 seen.add(candidate)
                 game_with_tile = copy.deepcopy(game)
                 playa = game_with_tile.active()
-                game_with_tile.play(i, rots)
-                success = self.choose_move_helper(game_with_tile, playa)
+                my_player_index = game_with_tile.players.index(playa)
+                #tile = tile gotten by (i, rots)
+                rotated_tile = rotate(tile, rots)
+                game_with_tile.simulated_play(rotated_tile)
+                playa.hand.pop(i)
+                #dont draw shit
+                
+                if og_tiles_len == 0:
+                    new_tiles = copy.deepcopy(tiles)
+                    success = self.choose_move_helper(game_with_tile, playa, new_tiles)
+                else:
+                    success = 0
+                    for j in range(len(tiles)):
+                        drawn_game = copy.deepcopy(game_with_tile)
+                        drawn_player = drawn_game.players[my_player_index]
+                        new_tiles = copy.deepcopy(tiles)
+                        #Add drawn tile to hand
+                        drawn_player.hand.append(tiles[j])
+                        #remove it from copy of unkown tiles
+                        new_tiles.pop(j)
+                        pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles)
+                        success += pre_success/og_tiles_len
                 if success == 1:
                     return (i, rots)
                 if success > highest_success[0]:
@@ -49,7 +76,7 @@ class Expectimax:
         return highest_success[1]
 
     #Just doing looking one ahead to see if it dies
-    def choose_move_helper(self, game, player):
+    def choose_move_helper(self, game, player, tiles):
         res = game.result()
         if res is not None:
             if res == "draw":
@@ -59,11 +86,6 @@ class Expectimax:
             else:
                 return -1
         #This is assuming that the opponent has the worst possible tiles for us
-        tile_bag = game.bag
-        tiles = tile_bag.tiles
-        for op in game.players:
-            if op != player:
-                tiles = tiles + op.hand
 
         worst_move = 1
         for tile in tiles:
@@ -86,6 +108,24 @@ class Expectimax:
                     elif res == my_player_copy:
                         tile_result = 1
                     else:
+                        #Here is where we iterate baby
+                        #Max_succ
+                        #Tiles copy and remove the tile just played
+                        #Og draw tile = len(tiles)
+                        #For each tile in my hand
+                            #For each rotation
+                                #tile = tile gotten by (i, rots)
+                                # game_with_tile.simulated_play(tile)
+                                #for each that I could draw
+                                    #Add that tile to my hand and remove it from copy of unkown tiles
+                                    #pre_success = self.choose_move_helper(game_with_tile, playa, copy of unkown tiles)
+                                    #successes += pre_success/og_tile_len
+                            # if success == 1:
+                                # return (i, rots)
+                            #if max_succ< successes
+                                #max_succ = successes
+                     
+                        # tile_result = max_succ
                         tile_result = 0
                 if tile_result < worst_move:
                     worst_move = tile_result
