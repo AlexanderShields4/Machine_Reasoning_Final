@@ -9,6 +9,7 @@ import copy
 
 from tsuro.tiles import rotate
 from tsuro.light_game import LightGame
+from tsuro.heuristics import position_score
 
 MAX_DEPTH = 1
 
@@ -370,4 +371,32 @@ class SafeAgent:
 
 
 
-AGENTS = {"random": RandomAgent, "expectimax": Expectimax, "expectidepth": Expectidepth, "safe": SafeAgent}
+# Looks one move ahead: plays the move that leaves it with the best position_score.
+# Knocking the opponent out is best, going out itself is worst. Quick way to test heuristics
+class HeuristicAgent:
+    def choose_start(self, game, spots):
+        return game.rng.choice(spots)
+
+    def choose_move(self, game, player):
+        seat = game.players.index(player)
+        best, best_moves = None, []
+        for i, r in legal_moves(player):
+            trial = light_game_copy(game)
+            trial.simulated_play(rotate(trial.players[seat].hand[i], r))
+            trial.players[seat].hand.pop(i)
+            me, others = trial.players[seat], [p for p in trial.players if p is not trial.players[seat]]
+            if not me.alive:
+                value = 0 if not any(p.alive for p in others) else -1
+            elif not any(p.alive for p in others):
+                value = 2
+            else:
+                value = position_score(trial.board, me)
+            if best is None or value > best:
+                best, best_moves = value, [(i, r)]
+            elif value == best:
+                best_moves.append((i, r))
+        return game.rng.choice(best_moves)
+
+
+AGENTS = {"random": RandomAgent, "expectimax": Expectimax, "expectidepth": Expectidepth, "safe": SafeAgent,
+          "heuristic": HeuristicAgent}
