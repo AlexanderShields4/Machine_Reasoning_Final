@@ -6,7 +6,7 @@ import json
 import random
 
 from tsuro.board import GameBoard
-from tsuro.players import HAND_SIZE, Player, game_result, start_spots, take_turn
+from tsuro.players import HAND_SIZE, Player, game_result, start_spots, take_turn, space_in_front
 from tsuro.tiles import TileBag, load_tiles
 
 #Tile ids are line order in tileArray.txt, same as the viewer
@@ -79,6 +79,18 @@ class Game:
         take_turn(self.board, self.players, active, hand_index, rotation, self.bag)
         self.record["moves"].append({"player": f"p{self.turn % 2 + 1}", "tile": hand[hand_index],
                                      "rotation": rotation, "hand": hand})
+        self.turn += 1
+
+    def simulated_play(self, tile):
+        if self.result() is not None:
+            raise ValueError("The game is over")
+        active = self.active()
+        space = space_in_front(active)
+        self.board.add_tile(space, tile)
+        active.move(self.board)
+        for player in self.players:
+            if player is not active and player.alive and space_in_front(player) == space:
+                player.move(self.board)
         self.turn += 1
 
     def save(self, path):
