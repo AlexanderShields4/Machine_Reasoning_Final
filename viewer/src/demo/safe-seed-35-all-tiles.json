@@ -1,0 +1,374 @@
+{
+ "version": 1,
+ "title": "Safe bot vs safe bot: draw, all 35 tiles placed (seed 35)",
+ "players": [
+  {
+   "id": "p1",
+   "name": "Player 1",
+   "agent": "safe"
+  },
+  {
+   "id": "p2",
+   "name": "Player 2",
+   "agent": "safe"
+  }
+ ],
+ "start": [
+  {
+   "player": "p1",
+   "space": 30,
+   "port": 7
+  },
+  {
+   "player": "p2",
+   "space": 12,
+   "port": 7
+  }
+ ],
+ "moves": [
+  {
+   "player": "p1",
+   "tile": 31,
+   "rotation": 2,
+   "hand": [
+    21,
+    34,
+    31
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 8,
+   "rotation": 2,
+   "hand": [
+    8,
+    9,
+    13
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 33,
+   "rotation": 0,
+   "hand": [
+    21,
+    34,
+    33
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 13,
+   "rotation": 1,
+   "hand": [
+    9,
+    13,
+    18
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 21,
+   "rotation": 3,
+   "hand": [
+    21,
+    34,
+    1
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 18,
+   "rotation": 0,
+   "hand": [
+    9,
+    18,
+    23
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 1,
+   "rotation": 2,
+   "hand": [
+    34,
+    1,
+    16
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 23,
+   "rotation": 0,
+   "hand": [
+    9,
+    23,
+    28
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 20,
+   "rotation": 1,
+   "hand": [
+    34,
+    16,
+    20
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 9,
+   "rotation": 0,
+   "hand": [
+    9,
+    28,
+    11
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 27,
+   "rotation": 2,
+   "hand": [
+    34,
+    16,
+    27
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 11,
+   "rotation": 0,
+   "hand": [
+    28,
+    11,
+    3
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 32,
+   "rotation": 2,
+   "hand": [
+    34,
+    16,
+    32
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 3,
+   "rotation": 1,
+   "hand": [
+    28,
+    3,
+    0
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 24,
+   "rotation": 3,
+   "hand": [
+    34,
+    16,
+    24
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 28,
+   "rotation": 2,
+   "hand": [
+    28,
+    0,
+    17
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 16,
+   "rotation": 3,
+   "hand": [
+    34,
+    16,
+    26
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 0,
+   "rotation": 1,
+   "hand": [
+    0,
+    17,
+    22
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 7,
+   "rotation": 1,
+   "hand": [
+    34,
+    26,
+    7
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 17,
+   "rotation": 0,
+   "hand": [
+    17,
+    22,
+    5
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 34,
+   "rotation": 0,
+   "hand": [
+    34,
+    26,
+    15
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 5,
+   "rotation": 2,
+   "hand": [
+    22,
+    5,
+    29
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 15,
+   "rotation": 1,
+   "hand": [
+    26,
+    15,
+    12
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 22,
+   "rotation": 0,
+   "hand": [
+    22,
+    29,
+    10
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 12,
+   "rotation": 3,
+   "hand": [
+    26,
+    12,
+    25
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 14,
+   "rotation": 2,
+   "hand": [
+    29,
+    10,
+    14
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 26,
+   "rotation": 0,
+   "hand": [
+    26,
+    25,
+    2
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 29,
+   "rotation": 1,
+   "hand": [
+    29,
+    10,
+    6
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 25,
+   "rotation": 1,
+   "hand": [
+    25,
+    2,
+    19
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 6,
+   "rotation": 3,
+   "hand": [
+    10,
+    6,
+    30
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 2,
+   "rotation": 0,
+   "hand": [
+    2,
+    19,
+    4
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 10,
+   "rotation": 1,
+   "hand": [
+    10,
+    30
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 4,
+   "rotation": 0,
+   "hand": [
+    19,
+    4
+   ]
+  },
+  {
+   "player": "p2",
+   "tile": 30,
+   "rotation": 0,
+   "hand": [
+    30
+   ]
+  },
+  {
+   "player": "p1",
+   "tile": 19,
+   "rotation": 1,
+   "hand": [
+    19
+   ]
+  }
+ ]
+}

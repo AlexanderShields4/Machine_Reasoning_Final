@@ -5,6 +5,7 @@ import type { GameRecord } from "../model/record";
 import { rotate } from "../model/tiles";
 import { Board, type Preview } from "../render/Board";
 import { squareAtScreen } from "../render/geometry";
+import { HeldTiles } from "./HeldTiles";
 import { Hand } from "./Hand";
 import { MoveList } from "./MoveList";
 import { PlayerCard } from "./PlayerCard";
@@ -15,6 +16,12 @@ const PACE = 0.32; // seconds per tile travelled while animating
 const BOT_DELAY = 750; // ms between your move and the bot's
 const SERVER_COMMAND = "uv run python server/server.py";
 const DRAG_THRESHOLD = 6; // px the pointer must move before a press counts as a drag
+
+/** What each agent in src/tsuro/agents.py does, for the intro. */
+const AGENT_NOTES: Record<string, string> = {
+  random: "plays a random tile and rotation each turn",
+  safe: "plays randomly, but never sends itself off the board when another move keeps it on",
+};
 
 interface Drag {
   index: number;
@@ -76,6 +83,8 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState(0);
   const [rotation, setRotation] = useState(0);
+  // The bot for the next new game; until you pick one, the server's default
+  const [pickedAgent, setPickedAgent] = useState<string | null>(null);
   // Which move the board shows; moves arrive together but are drawn one after the other.
   const [view, setView] = useState({ turn: 0, prev: 0 });
   const movesShown = useRef(0);
@@ -146,6 +155,14 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
     [record],
   );
   const me = state?.players[0];
+  const botAgent = server?.bot?.agent ?? "random";
+  const nextAgent = pickedAgent ?? botAgent;
+  const newGame = () => void run(() => api.newGame(nextAgent), true);
+  const pickAgent = (agent: string) => {
+    setPickedAgent(agent);
+    // Nothing played yet: switch bots right away
+    if (phase === "start") void run(() => api.newGame(agent), true);
+  };
 
   // Where the chosen tile would take every marker facing that square.
   const { preview, out } = useMemo((): { preview: Preview | null; out: string[] } => {
@@ -283,6 +300,16 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
 
   const dragged = drag?.moved ? hand[drag.index] : undefined;
 
+  // The bot's tiles: what it is choosing from while its move is on the way, then what it played
+  const lastBot = server?.bot?.lastMove;
+  const botView = !server?.bot
+    ? null
+    : lastBot && turn === lastBot.turn - 1 && !caughtUp
+      ? { hand: lastBot.hand, chose: null, thinking: true }
+      : lastBot && turn >= lastBot.turn
+        ? { hand: lastBot.hand, chose: lastBot, thinking: false }
+        : { hand: server.bot.hand, chose: null, thinking: false };
+
   return (
     <main className={`layout${dragging ? " is-dragging" : ""}`}>
       {dragged && drag && (
@@ -306,11 +333,21 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
         />
         <div className="playbar">
           <p aria-live="polite">{status}</p>
-          {phase !== "over" && (
-            <button className="btn" onClick={() => void run(api.newGame, true)} disabled={busy}>
-              New game
-            </button>
-          )}
+          <div className="playbar-actions">
+            <label className="bot-pick">
+              Bot
+              <select value={nextAgent} onChange={(e) => pickAgent(e.target.value)} disabled={busy}>
+                {(server?.agents ?? [botAgent]).map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
+            </label>
+            {phase !== "over" && (
+              <button className="btn" onClick={newGame} disabled={busy}>
+                New game
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -323,8 +360,11 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
           </div>
         ) : (
           <section className="intro">
-            <h2>You against the random bot</h2>
-            <p>You play orange and move first. The bot picks a free start point after you, then plays a random tile and rotation each turn.</p>
+            <h2>You against the {botAgent} bot</h2>
+            <p>
+              You play orange and move first. The bot picks a free start point after you, then{" "}
+              {AGENT_NOTES[botAgent] ?? "plays its own strategy each turn"}. Change it with the Bot menu below the board.
+            </p>
             <p>Each of you holds 3 tiles. After you place one, you draw a new one from the bag.</p>
           </section>
         )}
@@ -349,11 +389,15 @@ export function PlayView({ onOpenReplay }: { onOpenReplay: (record: GameRecord) 
           />
         )}
 
+        {botView && state.players.length === 2 && (
+          <HeldTiles title="Bot's tiles" agent={botAgent} color={COLORS[1]!} idle="Waiting for its turn" {...botView} />
+        )}
+
         {phase === "over" && caughtUp && (
           <section className="finished">
             <p className="result">{resultText}</p>
             <div className="finished-actions">
-              <button className="btn btn-primary" onClick={() => void run(api.newGame, true)} disabled={busy}>
+              <button className="btn btn-primary" onClick={newGame} disabled={busy}>
                 New game
               </button>
               <button className="btn" onClick={() => onOpenReplay(record)}>

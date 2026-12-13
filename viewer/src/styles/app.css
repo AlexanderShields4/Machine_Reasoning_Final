@@ -102,14 +102,17 @@ button, select, input { font: inherit; color: inherit; }
   height: auto;
 }
 
+/* Panels keep their size; only the move list shrinks and scrolls */
 .rail {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--s4);
   position: sticky;
   top: var(--s5);
   max-height: calc(100vh - 110px);
-  grid-template-rows: auto auto minmax(0, 1fr);
 }
+.rail > * { flex-shrink: 0; }
+.rail > .moves { flex: 1 1 auto; flex-shrink: 1; }
 
 /* ---------- board ---------- */
 .board-frame { fill: var(--board); }
@@ -488,3 +491,14 @@ button, select, input { font: inherit; color: inherit; }
 .drag-ghost-over { scale: 0.9; opacity: 0.6; }
 
 .preview-outline-ready { stroke-dasharray: none; stroke-width: 4; }
+
+/* ---------- a player's tiles, face up ---------- */
+.held-tiles .hand-tile { border-color: transparent; }
+.held-played { outline: 2px solid var(--played); outline-offset: 2px; }
+.held-passed { opacity: 0.4; }
+.held-thinking { animation: held-pulse 1s var(--ease) infinite alternate; }
+@keyframes held-pulse { from { opacity: 1; } to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .held-thinking { animation: none; } }
+.bot-pick { display: flex; align-items: center; gap: 8px; font-size: var(--step--1); color: var(--ink-2); }
+.bot-pick select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.playbar-actions { display: flex; align-items: center; gap: 12px; }

@@ -32,4 +32,6 @@ export interface Move {
   tile: number;
   /** Quarter turns 0-3, applied with the tileArray.txt rotation rule. */
   rotation: number;
+  /** Optional: the tile ids the player held and chose from (shown in Replay). */
+  hand?: number[];
 }
