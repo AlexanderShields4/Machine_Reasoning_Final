@@ -8,13 +8,19 @@
 import copy
 
 from tsuro.tiles import rotate
+from tsuro.light_game import LightGame
 
-MAX_DEPTH = 2
+MAX_DEPTH = 1
 
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
     return [(i, r) for i in range(len(player.hand)) for r in range(4)]
 
+#For making new game states a little more efficiently
+def light_game_copy(game):
+    new_board = copy.deepcopy(game.board)
+    new_players = copy.deepcopy(game.players)
+    return LightGame(new_board, game.turn, new_players)
 
 # Uses the game's random generator, so a seed always replays the same game
 class RandomAgent:
@@ -46,7 +52,7 @@ class Expectimax:
                 if candidate in seen:
                     continue
                 seen.add(candidate)
-                game_with_tile = copy.deepcopy(game)
+                game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
                 my_player_index = game_with_tile.players.index(playa)
                 #tile = tile gotten by (i, rots)
@@ -60,7 +66,7 @@ class Expectimax:
                     success = 0
                     for j in range(len(tiles)):
                         #Deep copy of this every time seems hmmmm
-                        drawn_game = copy.deepcopy(game_with_tile)
+                        drawn_game = light_game_copy(game_with_tile)
                         drawn_player = drawn_game.players[my_player_index]
                         new_tiles = copy.copy(tiles)
                         #Add drawn tile to hand
@@ -99,7 +105,7 @@ class Expectimax:
                     continue
                 seen.add(candidate)
                 my_player_index = game.players.index(player)
-                game_with_tile = copy.deepcopy(game)
+                game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
                 my_player_copy = game_with_tile.players[my_player_index]
                 game_with_tile.simulated_play(rotate(tile, rots))
@@ -133,7 +139,7 @@ class Expectimax:
                             if candidate in new_seen:
                                 continue
                             new_seen.add(candidate)
-                            game_for_my_place = copy.deepcopy(game_with_tile)
+                            game_for_my_place = light_game_copy(game_with_tile)
                             my_player = game_for_my_place.active()
                             my_player_index = game_for_my_place.players.index(my_player)
                             #tile = tile gotten by (i, rots)
@@ -147,7 +153,7 @@ class Expectimax:
                                 success = 0
                                 for j in range(len(copy_tiles)):
                                     #Deep copy of this every time seems hmmmm
-                                    drawn_game = copy.deepcopy(game_for_my_place)
+                                    drawn_game = light_game_copy(game_for_my_place)
                                     drawn_player = drawn_game.players[my_player_index]
                                     new_tiles = copy.copy(copy_tiles)
                                     #Add drawn tile to hand
@@ -189,7 +195,7 @@ class Expectidepth:
                 if candidate in seen:
                     continue
                 seen.add(candidate)
-                game_with_tile = copy.deepcopy(game)
+                game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
                 my_player_index = game_with_tile.players.index(playa)
                 #tile = tile gotten by (i, rots)
@@ -204,7 +210,7 @@ class Expectidepth:
                     remaining = og_tiles_len
                     for j in range(len(tiles)):
                         #Deep copy of this every time seems hmmmm
-                        drawn_game = copy.deepcopy(game_with_tile)
+                        drawn_game = light_game_copy(game_with_tile)
                         drawn_player = drawn_game.players[my_player_index]
                         new_tiles = copy.copy(tiles)
                         #Add drawn tile to hand
@@ -246,7 +252,7 @@ class Expectidepth:
                     continue
                 seen.add(candidate)
                 my_player_index = game.players.index(player)
-                game_with_tile = copy.deepcopy(game)
+                game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
                 my_player_copy = game_with_tile.players[my_player_index]
                 game_with_tile.simulated_play(rotate(tile, rots))
@@ -284,7 +290,7 @@ class Expectidepth:
                                 if candidate in new_seen:
                                     continue
                                 new_seen.add(candidate)
-                                game_for_my_place = copy.deepcopy(game_with_tile)
+                                game_for_my_place = light_game_copy(game_with_tile)
                                 my_player = game_for_my_place.active()
                                 my_player_index = game_for_my_place.players.index(my_player)
                                 #tile = tile gotten by (i, rots)
@@ -299,7 +305,7 @@ class Expectidepth:
                                     remaining = og_tiles_len
                                     for j in range(len(copy_tiles)):
                                         #Deep copy of this every time seems hmmmm
-                                        drawn_game = copy.deepcopy(game_for_my_place)
+                                        drawn_game = light_game_copy(game_for_my_place)
                                         drawn_player = drawn_game.players[my_player_index]
                                         new_tiles = copy.copy(copy_tiles)
                                         #Add drawn tile to hand
