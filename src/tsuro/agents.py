@@ -201,6 +201,7 @@ class Expectidepth:
                     success = self.choose_move_helper(game_with_tile, playa, tiles, depth=1)
                 else:
                     success = 0
+                    remaining = og_tiles_len
                     for j in range(len(tiles)):
                         #Deep copy of this every time seems hmmmm
                         drawn_game = copy.deepcopy(game_with_tile)
@@ -212,6 +213,9 @@ class Expectidepth:
                         new_tiles.pop(j)
                         pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles, depth=1)
                         success += pre_success/og_tiles_len
+                        remaining-=1
+                        if success + remaining / og_tiles_len <= highest_success[0]:
+                            break
                 if success == 1:
                     return (i, rots)
                 if success > highest_success[0]:
@@ -292,6 +296,7 @@ class Expectidepth:
                                     success = self.choose_move_helper(game_for_my_place, my_player, copy_tiles, depth+1)
                                 else:
                                     success = 0
+                                    remaining = og_tiles_len
                                     for j in range(len(copy_tiles)):
                                         #Deep copy of this every time seems hmmmm
                                         drawn_game = copy.deepcopy(game_for_my_place)
@@ -303,13 +308,17 @@ class Expectidepth:
                                         new_tiles.pop(j)
                                         pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles, depth+1)
                                         success += pre_success/og_tiles_len
+                                        remaining-=1
+                                        if success + remaining / og_tiles_len <= max_succ:
+                                            break
+
 
                                     if max_succ < success:
                                         max_succ = success
-                                        if max_succ > .99:
+                                        if max_succ >= .99:
                                             break
                         tile_result = max_succ
-                        if tile_result > .99:
+                        if tile_result <= -.99:
                             break
                 if tile_result < worst_move:
                     worst_move = tile_result
