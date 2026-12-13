@@ -9,6 +9,8 @@ import copy
 
 from tsuro.tiles import rotate
 
+MAX_DEPTH = 2
+
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
     return [(i, r) for i in range(len(player.hand)) for r in range(4)]
@@ -196,7 +198,7 @@ class Expectidepth:
                 playa.hand.pop(i)
                 
                 if og_tiles_len == 0:
-                    success = self.choose_move_helper(game_with_tile, playa, tiles)
+                    success = self.choose_move_helper(game_with_tile, playa, tiles, depth=1)
                 else:
                     success = 0
                     for j in range(len(tiles)):
@@ -208,7 +210,7 @@ class Expectidepth:
                         drawn_player.hand.append(tiles[j])
                         #remove it from copy of unkown tiles
                         new_tiles.pop(j)
-                        pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles)
+                        pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles, depth=1)
                         success += pre_success/og_tiles_len
                 if success == 1:
                     return (i, rots)
@@ -218,7 +220,7 @@ class Expectidepth:
         return highest_success[1]
 
     #Just doing looking one ahead to see if it dies
-    def choose_move_helper(self, game, player, tiles):
+    def choose_move_helper(self, game, player, tiles, depth):
         res = game.result()
         if res is not None:
             if res == "draw":
@@ -254,56 +256,61 @@ class Expectidepth:
                     else:
                         tile_result = 0
                 else:
-                        #Here is where we iterate baby
-                    max_succ = -1
-
-                    #Tiles copy and remove the tile just played
-                    copy_tiles = copy.copy(tiles)
-                    copy_tiles.remove(tile)
+                    #Here is where we iterate baby
+                    if depth >= MAX_DEPTH:
+                        tile_result = 0
+                    else:
                         
-                    og_tiles_len = len(copy_tiles)
-                    #For each tile in my hand
-                    for i in range(len(my_player_copy.hand)):
-                        new_seen = set()
-                    #For each rotation
-                        for rots in range(4):
-                            my_tile = my_player_copy.hand[i]
+                        max_succ = -1
 
+                        #Tiles copy and remove the tile just played
+                        copy_tiles = copy.copy(tiles)
+                        copy_tiles.remove(tile)
                             
-                            candidate = tuple(rotate(my_tile, rots))
-                            if candidate in new_seen:
-                                continue
-                            new_seen.add(candidate)
-                            game_for_my_place = copy.deepcopy(game_with_tile)
-                            my_player = game_for_my_place.active()
-                            my_player_index = game_for_my_place.players.index(my_player)
-                            #tile = tile gotten by (i, rots)
-                            rotated_tile = rotate(my_tile, rots)
-                            game_for_my_place.simulated_play(rotated_tile)
-                            my_player.hand.pop(i)
-                                            
-                            if og_tiles_len == 0:
-                                success = self.choose_move_helper(game_for_my_place, my_player, copy_tiles)
-                            else:
-                                success = 0
-                                for j in range(len(copy_tiles)):
-                                    #Deep copy of this every time seems hmmmm
-                                    drawn_game = copy.deepcopy(game_for_my_place)
-                                    drawn_player = drawn_game.players[my_player_index]
-                                    new_tiles = copy.copy(copy_tiles)
-                                    #Add drawn tile to hand
-                                    drawn_player.hand.append(copy_tiles[j])
-                                    #remove it from copy of unkown tiles
-                                    new_tiles.pop(j)
-                                    pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles)
-                                    success += pre_success/og_tiles_len
-                                if success == 1:
-                                    print(f"player {my_player_index} should win now")
-                                    return 1
+                        og_tiles_len = len(copy_tiles)
+                        #For each tile in my hand
+                        for i in range(len(my_player_copy.hand)):
+                            new_seen = set()
+                        #For each rotation
+                            for rots in range(4):
+                                my_tile = my_player_copy.hand[i]
 
-                                if max_succ < success:
-                                    max_succ = success
-                    tile_result = max_succ
+                                
+                                candidate = tuple(rotate(my_tile, rots))
+                                if candidate in new_seen:
+                                    continue
+                                new_seen.add(candidate)
+                                game_for_my_place = copy.deepcopy(game_with_tile)
+                                my_player = game_for_my_place.active()
+                                my_player_index = game_for_my_place.players.index(my_player)
+                                #tile = tile gotten by (i, rots)
+                                rotated_tile = rotate(my_tile, rots)
+                                game_for_my_place.simulated_play(rotated_tile)
+                                my_player.hand.pop(i)
+                                                
+                                if og_tiles_len == 0:
+                                    success = self.choose_move_helper(game_for_my_place, my_player, copy_tiles, depth+1)
+                                else:
+                                    success = 0
+                                    for j in range(len(copy_tiles)):
+                                        #Deep copy of this every time seems hmmmm
+                                        drawn_game = copy.deepcopy(game_for_my_place)
+                                        drawn_player = drawn_game.players[my_player_index]
+                                        new_tiles = copy.copy(copy_tiles)
+                                        #Add drawn tile to hand
+                                        drawn_player.hand.append(copy_tiles[j])
+                                        #remove it from copy of unkown tiles
+                                        new_tiles.pop(j)
+                                        pre_success = self.choose_move_helper(drawn_game, drawn_player, new_tiles, depth+1)
+                                        success += pre_success/og_tiles_len
+
+                                    if max_succ < success:
+                                        max_succ = success
+                                        if max_succ > .99:
+                                            break
+                        tile_result = max_succ
+                        if tile_result > .99:
+                            break
                 if tile_result < worst_move:
                     worst_move = tile_result
                 
