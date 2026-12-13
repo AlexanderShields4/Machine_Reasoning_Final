@@ -35,6 +35,20 @@ def end_if_placed(board, player, tile):
         end = conn[tile[end[1]]]
     return end
 
+# Where player would end up if this tile were placed in front of them, without placing it:
+# (space, port) facing an empty square, or -1 for off the board.
+# An empty square's connection[p] already holds the far end of the path leaving through p
+# (the board updates every path as tiles go down), so this is a lookup, not a copy
+def end_if_placed(board, player, tile):
+    space, port = player.position
+    conn = board.board[space].connection
+    end = conn[tile[port]]
+    # The path can leave this square and come back into it through the new tile
+    while end != -1 and end[0] == space:
+        end = conn[tile[end[1]]]
+    return end
+
+
 # Uses the game's random generator, so a seed always replays the same game
 class RandomAgent:
     def choose_start(self, game, spots):

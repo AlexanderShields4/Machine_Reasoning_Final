@@ -75,14 +75,25 @@ class GameBoard:
         center_tile = self.board[space]
         center_tile.tile_placed()
         old_connections = center_tile.connection.copy()
-        new_connections = [old_connections[exit] for exit in tile]
 
-        for exit, target in enumerate(new_connections):
-            if target == -1:
-                continue
+        #Where you end up leaving this space through exit. If the path comes back
+        #into this space, keep following it through the new tile.
+        #None means the tile closed the path into a loop that touches no edge (nobody can be on it)
+        def far_end(exit):
+            target = old_connections[exit]
+            for _ in range(8):
+                if target == -1 or target[0] != space:
+                    return target
+                target = old_connections[tile[target[1]]]
+            return None
 
-            neighbor_index, neighbor_enterance = target
-            self.board[neighbor_index].connection[neighbor_enterance] = old_connections[exit]
+        new_connections = [far_end(tile[enter]) for enter in range(8)]
+
+        #Each tile path joins two far ends: point them at each other
+        for enter in range(8):
+            start, end = far_end(enter), new_connections[enter]
+            if start not in (-1, None):
+                self.board[start[0]].connection[start[1]] = end
 
         center_tile.update_tunnels(new_connections)
 
@@ -99,7 +110,8 @@ class GameBoard:
                 space = next[0]
                 edge = next[1]
                 if((space, edge) in space_edge_map):
-                    exit("ERROR, ATTEMPTING TO TRAVERSE IN LOOP")
+                    raise RuntimeError("Attempting to traverse in a loop")
+                space_edge_map.append((space, edge))
                 
         return space, edge
 

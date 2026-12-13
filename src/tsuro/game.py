@@ -74,9 +74,11 @@ class Game:
         if self.result() is not None:
             raise ValueError("The game is over")
         active = self.active()
-        tile_id = ALL_TILES.index(active.hand[hand_index])
+        #The tiles they chose from, so the viewer can show each decision
+        hand = [ALL_TILES.index(t) for t in active.hand]
         take_turn(self.board, self.players, active, hand_index, rotation, self.bag)
-        self.record["moves"].append({"player": f"p{self.turn % 2 + 1}", "tile": tile_id, "rotation": rotation})
+        self.record["moves"].append({"player": f"p{self.turn % 2 + 1}", "tile": hand[hand_index],
+                                     "rotation": rotation, "hand": hand})
         self.turn += 1
 
     def simulated_play(self, tile):

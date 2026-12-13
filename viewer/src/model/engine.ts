@@ -96,6 +96,9 @@ function apply(prev: GameState, record: GameRecord): GameState {
   if (!active.alive) throw new RecordError(`Move ${n} is by a player who is already out.`);
   const base = TILES[move.tile];
   if (!base) throw new RecordError(`Move ${n} uses tile ${move.tile}; tiles are 0-34.`);
+  if (move.hand && !move.hand.includes(move.tile)) {
+    throw new RecordError(`Move ${n} plays tile ${move.tile}, which is not in the hand it lists.`);
+  }
   const used = prev.board.some((t) => t?.id === move.tile);
   if (used) throw new RecordError(`Move ${n} uses tile ${move.tile}, which is already on the board.`);
 

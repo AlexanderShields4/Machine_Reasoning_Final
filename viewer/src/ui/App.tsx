@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RecordError, replay } from "../model/engine";
+import { TILES } from "../model/tiles";
 import type { GameRecord } from "../model/record";
 import { Board } from "../render/Board";
+import { HeldTiles } from "./HeldTiles";
 import { IconTheme } from "./icons";
 import { MoveList } from "./MoveList";
 import { PlayerCard } from "./PlayerCard";
@@ -140,6 +142,14 @@ export function App() {
   const result = state.result;
   const nameOf = (id: string) => game.record.players.find((p) => p.id === id)?.name ?? id;
 
+  // Tiles of whoever made the move on screen (or is about to, at the start), if the file has them
+  const heldMove = game.record.moves[Math.max(turn - 1, 0)];
+  const held = heldMove?.hand && {
+    player: game.record.players.find((p) => p.id === heldMove.player)!,
+    hand: heldMove.hand.map((id) => ({ tile: id, ports: [...TILES[id]!] })),
+    chose: turn > 0 ? { handIndex: heldMove.hand.indexOf(heldMove.tile), rotation: heldMove.rotation } : null,
+  };
+
   return (
     <div
       className="app"
@@ -261,6 +271,16 @@ export function App() {
               {result.kind === "win" && `${nameOf(result.winner)} wins on move ${turn}.`}
               {result.kind === "draw" && `Draw on move ${turn}.`}
             </p>
+            {held && (
+              <HeldTiles
+                title={`${held.player.name}'s tiles`}
+                agent={held.player.agent}
+                hand={held.hand}
+                color={colors[held.player.id]!}
+                chose={held.chose}
+                idle="About to play"
+              />
+            )}
             <MoveList
               record={game.record}
               states={states}

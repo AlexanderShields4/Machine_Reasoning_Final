@@ -4,13 +4,33 @@
  */
 import type { GameRecord } from "./model/record";
 
+export interface HandTile {
+  /** Id from tileArray.txt. */
+  tile: number;
+  /** Unrotated. */
+  ports: number[];
+}
+
+export interface BotMove {
+  /** Move number in the record (1 = first move). */
+  turn: number;
+  /** The tiles it chose from. */
+  hand: HandTile[];
+  handIndex: number;
+  rotation: number;
+}
+
 export interface ServerState {
   phase: "none" | "start" | "your_turn" | "over";
+  /** Agents the bot can be. */
+  agents?: string[];
   record?: GameRecord;
   /** Free edge points while choosing a start: [square, port]. */
   startSpots?: [number, number][];
-  /** Your tiles, unrotated. `tile` is the id from tileArray.txt. */
-  hand?: { tile: number; ports: number[] }[];
+  /** Your tiles. */
+  hand?: HandTile[];
+  /** The bot: its agent, its tiles (hidden in the real game) and its last move. */
+  bot?: { agent: string; hand: HandTile[]; lastMove: BotMove | null };
   bag?: number;
   result?: { kind: "playing" } | { kind: "win"; winner: string } | { kind: "draw" };
   /** Where Python says each marker is. */
@@ -43,7 +63,7 @@ async function call(path: string, body?: object): Promise<ServerState> {
 
 export const api = {
   state: () => call("state"),
-  newGame: () => call("new", {}),
+  newGame: (agent?: string) => call("new", agent ? { agent } : {}),
   start: (space: number, port: number) => call("start", { space, port }),
   move: (handIndex: number, rotation: number) => call("move", { hand_index: handIndex, rotation }),
 };
