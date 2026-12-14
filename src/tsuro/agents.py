@@ -411,7 +411,6 @@ class MonteCarloAgent:
             if op is not player and op.alive:
                 tiles = tiles + list(op.hand)
             #Get length of tiles that could be drawn
-        og_tiles_len = len(tiles)
         seen = set()
         moves = []
         sims = 0
@@ -423,36 +422,123 @@ class MonteCarloAgent:
                 seen.add(candidate)
                 game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
-                my_player_index = game_with_tile.players.index(playa)
                 #tile = tile gotten by (i, rots)
                 rotated_tile = rotate(tile, rots)
                 game_with_tile.simulated_play(rotated_tile)
                 playa.hand.pop(i)
-                #game, player, number of times simulated, score, child moves, move
-                moves.append([game_with_tile, playa, 0, 0, [], (i, rots)])
                 #Run each one once (Random moves after)
                 new_tiles = copy.copy(tiles)
-                score = self.simulate(game_with_tile, playa, new_tiles, rng)
-                #Update scores after each one
-                moves[-1][2]+=1
-                moves[-1][3] +=score
-                sims+=1
+                #game, player, number of times simulated, score, child moves, move, tiles, #terminal
+                moves.append([game_with_tile, playa, 0, 0, [], (i, rots), new_tiles, False])
+                res = game_with_tile.result()
+                if res is not None:
+                    if res == "draw":
+                        moves[-1][3] = 0.5
+                        moves[-1][7] = True
+                    elif res == playa:
+                        return moves[-1][5]
+                    else:
+                        moves[-1][3] = 0
+                        moves[-1][7] = True
+                else:
+                    rollout_player_index = game_with_tile.players.index(playa)
+                    rollout_game = light_game_copy(game_with_tile)
+                    rollout_player = rollout_game.players[rollout_player_index]
+                    score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
+                    #Update scores after each one
+                    moves[-1][2]+=1
+                    moves[-1][3] +=score
+                    sims+=1
+        
         while(sims < MONTECARLOSIMULATIONS):
             #Select best node out of theose left
             index = self.select(moves, sims)
+            moves[index], new_sims = self.choose_move_helper_op(moves[index], rng)
+            sims+=new_sims
         best_move = ((0,0), 0)
         for move in moves:
             if move[3] > best_move[1]:
                 best_move = (move[5], move[3])
         return best_move[0]
-                
 
-        #Run every child of that selected node and update parent with the stats
-        #Go back to top and select
+    def choose_move_helper_nice(self, move, game, player, tiles):
+        return       
+
+    #Run every child of that selected node and update parent with the stats
+    def choose_move_helper_op(self, move, rng):
+        #If we need to explore every opponent move
+        player = move[1]
+        game = move[0]
+        tiles = move[6]
+        sims = 0
+        if not move[4]:
+            seen = set()
+            #Go through all children nodes
+            for tile in tiles:
+                for rots in range(4):
+                    candidate = tuple(rotate(tile, rots))
+                    if candidate in seen:
+                        continue
+                    seen.add(candidate)
+
+                    my_player_index = game.players.index(player)
+                    game_with_tile = light_game_copy(game)
+                    my_player_copy = game_with_tile.players[my_player_index]
+                    game_with_tile.simulated_play(rotate(tile, rots))
+                    new_tiles = copy.copy(tiles)
+                    new_tiles.remove(tile)
+
+                    res = game_with_tile.result()
+                    score = 0
+                    terminal = False
+                    if res is not None:
+                        if res == "draw":
+                            score = 0.5
+                            terminal = True
+                        elif res == my_player_copy:
+                            score = 1
+                            terminal = True
+                        else:
+                            score = 0
+                            terminal = True
+                    else:
+                        if(len(new_tiles) > 3):
+                            rand_tile = rng.choice(new_tiles)
+                            new_tiles.remove(rand_tile)
+                            my_player_copy.hand.append(rand_tile)
+                        rand_tile = rng.choice(my_player_copy.hand)
+                        my_player_copy.hand.remove(rand_tile)
+                        rand_rotation = rng.randint(0,3)
+                        rand_tile = rotate(rand_tile, rand_rotation)
+                        game_with_tile.simulated_play(rand_tile)
+                        rollout_game = light_game_copy(game_with_tile)
+                        rollout_player = rollout_game.players[my_player_index]
+                        score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
+                    
+                    move[4].append([game_with_tile, my_player_copy, 1, score, [], candidate, new_tiles, terminal]) 
+                    sims+=1
+
+            move_score = 0
+            for next_move in move[4]:
+                if next_move[7] and next_move[3] == 0:
+                    move[3] = 0
+                    move[7] = True
+                    break
+                move_score = move_score+next_move[3]
+            move[3] = move[3] + move_score
+            move[2] = move[2] + sims
+            return move, sims
+
+
+
+        return
+        
+
         #If node has been explored already, select another in there 
         #Just keep doing that. If simulations hits MONTECARLOSIMULATIONS then break everything and return the move with the best stats at the root
         
         #Should return score given to that game for the given player /1
+    
     def simulate(self, game, player, tiles, rng):
         res = game.result()
         if res is not None:
@@ -487,12 +573,14 @@ class MonteCarloAgent:
         rand_tile = rotate(rand_tile, rand_rotation)
         game.simulated_play(rand_tile)
         return self.simulate(game, player, tiles, rng)
-            
+
     def select(self, moves, sims):
         log_all = 2*math.log(sims)
         #i, score
         max_score = (0,0)
         for i in range(len(moves)):
+            if(moves[i][7] == True):
+                continue
             #Choose node is mean value + sqrt(2ln(allnode simulation#)/simulation of this node)
             score = moves[i][3]/moves[i][2] + math.sqrt(log_all/moves[i][2])
             if(score > max_score[1]):
