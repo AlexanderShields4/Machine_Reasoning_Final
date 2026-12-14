@@ -489,8 +489,15 @@ class MonteCarloAgent:
         return self.simulate(game, player, tiles, rng)
             
     def select(self, moves, sims):
-        log_all = math.log(sims)
-        #Choose node is mean value += sqrt(2ln(allnode simulation#)/simulation of this node)
+        log_all = 2*math.log(sims)
+        #i, score
+        max_score = (0,0)
+        for i in range(len(moves)):
+            #Choose node is mean value + sqrt(2ln(allnode simulation#)/simulation of this node)
+            score = moves[i][3]/moves[i][2] + math.sqrt(log_all/moves[i][2])
+            if(score > max_score[1]):
+                max_score = (i, score)
+        return max_score[0]
         
 
 
