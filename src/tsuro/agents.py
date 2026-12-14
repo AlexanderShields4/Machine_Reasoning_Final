@@ -455,24 +455,24 @@ class MonteCarloAgent:
             index = self.select(moves, sims)
             if index is None:
                 break
-            moves[index], new_sims = self.choose_move_helper_op(moves[index], rng)
-            sims+=new_sims
+            moves[index], new_sims = self.choose_move_helper_op(moves[index], rng, sims)
+            sims +=new_sims
         best_move = ((0,0), 0)
         for move in moves:
             if move[3] > best_move[1]:
                 best_move = (move[5], move[3])
         return best_move[0]
 
-    def choose_move_helper_nice(self, move, game, player, tiles):
+    def choose_move_helper_nice(self, move, rng, sims):
         return       
 
     #Run every child of that selected node and update parent with the stats
-    def choose_move_helper_op(self, move, rng):
+    def choose_move_helper_op(self, move, rng, sims):
         #If we need to explore every opponent move
         player = move[1]
         game = move[0]
         tiles = move[6]
-        sims = 0
+        new_sims = 0
         if not move[4]:
             seen = set()
             #Go through all children nodes
@@ -517,7 +517,7 @@ class MonteCarloAgent:
                         score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
                     
                     move[4].append([game_with_tile, my_player_copy, 1, score, [], candidate, new_tiles, terminal]) 
-                    sims+=1
+                    new_sims+=1
 
             move_score = 0
             for next_move in move[4]:
@@ -527,16 +527,27 @@ class MonteCarloAgent:
                     break
                 move_score = move_score+next_move[3]
             move[3] = move[3] + move_score
-            move[2] = move[2] + sims
-            return move, sims
+            move[2] = move[2] + new_sims
+            return move, new_sims
 
+        else:
+            index = self.select(move[4], sims)
+            if index is None:
+                return move, 0
+            move[4][index], new_sims = self.choose_move_helper_nice(move[4][index], rng, sims)
+            move_score = 0
+            for next_move in move[4][index][4]:
+                if next_move[7] and next_move[3] == 1:
+                    move[4][index][3] = 1
+                    move[4][index][7] = True
+                    break
+                move_score = move_score+next_move[3]
+            move[4][index][3] = move[4][index][3] + move_score
+            move[4][index][2] = move[4][index][2] + new_sims
+            move[3] = move[3] + move_score
+            move[2] = move[2] + new_sims
+            return move, new_sims
 
-
-        return
-        
-
-        #If node has been explored already, select another in there 
-        #Just keep doing that. If simulations hits MONTECARLOSIMULATIONS then break everything and return the move with the best stats at the root
         
         #Should return score given to that game for the given player /1
     
@@ -590,7 +601,9 @@ class MonteCarloAgent:
         if(max_score[0] == -1):
             return None
         return max_score[0]
-        
+
+    def evil_select(self, moves, sim):
+        return 1-self.select(moves, sim)  
 
 
 
