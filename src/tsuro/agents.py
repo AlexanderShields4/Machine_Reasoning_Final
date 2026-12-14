@@ -13,7 +13,7 @@ from tsuro.light_game import LightGame
 from tsuro.heuristics import position_score
 
 MAX_DEPTH = 1
-MONTECARLOSIMULATIONS = 500
+MONTECARLOSIMULATIONS = 400
 
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
@@ -469,6 +469,11 @@ class MonteCarloAgent:
         game = move[0]
         tiles = move[6]
         new_sims = 0
+        res = game.result()
+        if res is not None:
+            move[7] = True
+            move[3] = 0.5 if res == "draw" else int(res == player)
+            return move, new_sims
         if not move[4]:
             seen = set()
             for i, tile in enumerate(player.hand):
@@ -573,9 +578,19 @@ class MonteCarloAgent:
                         rand_rotation = rng.randint(0,3)
                         game_with_tile.simulated_play(rotate(rand_tile, rand_rotation))
                         my_player_copy.hand.remove(rand_tile)
-                        rollout_game = light_game_copy(game_with_tile)
-                        rollout_player = rollout_game.players[my_player_index]
-                        score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
+                        res = game_with_tile.result()
+                        if res is not None:
+                            if res == "draw":
+                                score = 0.5
+                            elif res == my_player_copy:
+                                score = 1
+                            else:
+                                score = 0
+                            terminal = True
+                        else:
+                            rollout_game = light_game_copy(game_with_tile)
+                            rollout_player = rollout_game.players[my_player_index]
+                            score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
                     
                     move[4].append([game_with_tile, my_player_copy, 1, score, [], candidate, new_tiles, terminal]) 
                     new_sims+=1
@@ -594,6 +609,7 @@ class MonteCarloAgent:
         else:
             index = self.select(move[4], sims)
             if index is None:
+                move[7] = True
                 return move, 0
             move[4][index], new_sims = self.choose_move_helper_nice(move[4][index], rng, sims)
             move_score = 0
