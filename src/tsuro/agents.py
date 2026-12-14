@@ -453,6 +453,8 @@ class MonteCarloAgent:
         while(sims < MONTECARLOSIMULATIONS):
             #Select best node out of theose left
             index = self.select(moves, sims)
+            if index is None:
+                break
             moves[index], new_sims = self.choose_move_helper_op(moves[index], rng)
             sims+=new_sims
         best_move = ((0,0), 0)
@@ -507,10 +509,9 @@ class MonteCarloAgent:
                             new_tiles.remove(rand_tile)
                             my_player_copy.hand.append(rand_tile)
                         rand_tile = rng.choice(my_player_copy.hand)
-                        my_player_copy.hand.remove(rand_tile)
                         rand_rotation = rng.randint(0,3)
-                        rand_tile = rotate(rand_tile, rand_rotation)
-                        game_with_tile.simulated_play(rand_tile)
+                        game_with_tile.simulated_play(rotate(rand_tile, rand_rotation))
+                        my_player_copy.hand.remove(rand_tile)
                         rollout_game = light_game_copy(game_with_tile)
                         rollout_player = rollout_game.players[my_player_index]
                         score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
@@ -568,16 +569,17 @@ class MonteCarloAgent:
             else:
                 return 0
         rand_tile = rng.choice(player.hand)
-        player.hand.remove(rand_tile)
         rand_rotation = rng.randint(0,3)
-        rand_tile = rotate(rand_tile, rand_rotation)
-        game.simulated_play(rand_tile)
+        game.simulated_play(rotate(rand_tile, rand_rotation))
+        player.hand.remove(rand_tile)
         return self.simulate(game, player, tiles, rng)
 
     def select(self, moves, sims):
+        if sims == 0:
+            sims = 0.0000000001
         log_all = 2*math.log(sims)
         #i, score
-        max_score = (0,0)
+        max_score = (-1,0)
         for i in range(len(moves)):
             if(moves[i][7] == True):
                 continue
@@ -585,6 +587,8 @@ class MonteCarloAgent:
             score = moves[i][3]/moves[i][2] + math.sqrt(log_all/moves[i][2])
             if(score > max_score[1]):
                 max_score = (i, score)
+        if(max_score[0] == -1):
+            return None
         return max_score[0]
         
 
