@@ -296,6 +296,7 @@ class Expectidepth:
                 else:
                     #Here is where we iterate baby
                     if depth >= MAX_DEPTH:
+                        # tile_result = position_score(game_with_tile.board, my_player_copy)
                         tile_result = 0
                     else:
                         
