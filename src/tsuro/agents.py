@@ -6,12 +6,14 @@
 #  uv run python -m tsuro.main --p1 <name>      uv run python server/server.py --bot <name>
 
 import copy
+import math
 
 from tsuro.tiles import rotate
 from tsuro.light_game import LightGame
 from tsuro.heuristics import position_score
 
 MAX_DEPTH = 1
+MONTECARLOSIMULATIONS = 50
 
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
@@ -63,7 +65,6 @@ class Expectimax:
     def choose_start(self, game, spots):
         return game.rng.choice(spots)
 
-    #JAMES REMEMBER get rid of the worst two probabilities for opponent because they wont pick that tile
     def choose_move(self, game, player):
         highest_success = (-1, (0,0))
         #Get all tiles that arent in my hand
@@ -397,6 +398,104 @@ class HeuristicAgent:
                 best_moves.append((i, r))
         return game.rng.choice(best_moves)
 
+class MonteCarloAgent:
+    def choose_start(self, game, spots):
+        return game.rng.choice(spots)
+    
+    def choose_move(self, game, player):
+        #Collect list of all moves I can make
+        #Get all tiles that arent in my hand
+        tiles = copy.copy(game.bag.tiles)
+        rng = game.rng
+        for op in game.players:
+            if op is not player and op.alive:
+                tiles = tiles + list(op.hand)
+            #Get length of tiles that could be drawn
+        og_tiles_len = len(tiles)
+        seen = set()
+        moves = []
+        sims = 0
+        for i, tile in enumerate(player.hand):
+            for rots in range(4):
+                candidate = tuple(rotate(tile, rots))
+                if candidate in seen:
+                    continue
+                seen.add(candidate)
+                game_with_tile = light_game_copy(game)
+                playa = game_with_tile.active()
+                my_player_index = game_with_tile.players.index(playa)
+                #tile = tile gotten by (i, rots)
+                rotated_tile = rotate(tile, rots)
+                game_with_tile.simulated_play(rotated_tile)
+                playa.hand.pop(i)
+                #game, player, number of times simulated, score, child moves, move
+                moves.append([game_with_tile, playa, 0, 0, [], (i, rots)])
+                #Run each one once (Random moves after)
+                new_tiles = copy.copy(tiles)
+                score = self.simulate(game_with_tile, playa, new_tiles, rng)
+                #Update scores after each one
+                moves[-1][2]+=1
+                moves[-1][3] +=score
+                sims+=1
+        while(sims < MONTECARLOSIMULATIONS):
+            #Select best node out of theose left
+            index = self.select(moves, sims)
+        best_move = ((0,0), 0)
+        for move in moves:
+            if move[3] > best_move[1]:
+                best_move = (move[5], move[3])
+        return best_move[0]
+                
+
+        #Run every child of that selected node and update parent with the stats
+        #Go back to top and select
+        #If node has been explored already, select another in there 
+        #Just keep doing that. If simulations hits MONTECARLOSIMULATIONS then break everything and return the move with the best stats at the root
+        
+        #Should return score given to that game for the given player /1
+    def simulate(self, game, player, tiles, rng):
+        res = game.result()
+        if res is not None:
+            if res == "draw":
+                return 0.5
+            if res == player:
+                return 1
+            else:
+                return 0
+        if(len(tiles) > 3):
+            rand_tile = rng.choice(tiles)
+            tiles.remove(rand_tile)
+            player.hand.append(rand_tile)
+        if not tiles:
+            return 0.5
+        rand_tile = rng.choice(tiles)
+        tiles.remove(rand_tile)
+        rand_rotation = rng.randint(0,3)
+        rand_tile = rotate(rand_tile, rand_rotation)
+        game.simulated_play(rand_tile)
+        res = game.result()
+        if res is not None:
+            if res == "draw":
+                return 0.5
+            if res == player:
+                return 1
+            else:
+                return 0
+        rand_tile = rng.choice(player.hand)
+        player.hand.remove(rand_tile)
+        rand_rotation = rng.randint(0,3)
+        rand_tile = rotate(rand_tile, rand_rotation)
+        game.simulated_play(rand_tile)
+        return self.simulate(game, player, tiles, rng)
+            
+    def select(self, moves, sims):
+        log_all = math.log(sims)
+        #Choose node is mean value += sqrt(2ln(allnode simulation#)/simulation of this node)
+        
+
+
+
+
 
 AGENTS = {"random": RandomAgent, "expectimax": Expectimax, "expectidepth": Expectidepth, "safe": SafeAgent,
-          "heuristic": HeuristicAgent}
+          "heuristic": HeuristicAgent, "montecarlo": MonteCarloAgent}
