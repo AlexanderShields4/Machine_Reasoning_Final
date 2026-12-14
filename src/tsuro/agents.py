@@ -13,7 +13,7 @@ from tsuro.light_game import LightGame
 from tsuro.heuristics import position_score
 
 MAX_DEPTH = 1
-MONTECARLOSIMULATIONS = 50
+MONTECARLOSIMULATIONS = 500
 
 # Every move a player could make this turn: (hand_index, rotation)
 def legal_moves(player):
@@ -420,6 +420,7 @@ class MonteCarloAgent:
                 if candidate in seen:
                     continue
                 seen.add(candidate)
+
                 game_with_tile = light_game_copy(game)
                 playa = game_with_tile.active()
                 #tile = tile gotten by (i, rots)
@@ -464,6 +465,66 @@ class MonteCarloAgent:
         return best_move[0]
 
     def choose_move_helper_nice(self, move, rng, sims):
+        player = move[1]
+        game = move[0]
+        tiles = move[6]
+        new_sims = 0
+        if not move[4]:
+            seen = set()
+            for i, tile in enumerate(player.hand):
+                for rots in range(4):
+                    rotated_tile = rotate(tile, rots)
+                    candidate = tuple(rotated_tile)
+                    if candidate in seen:
+                        continue
+                    seen.add(candidate)
+
+                    game_with_tile = light_game_copy(game)
+                    playa = game_with_tile.active()
+                    #tile = tile gotten by (i, rots)
+                    game_with_tile.simulated_play(rotated_tile)
+                    playa.hand.pop(i)
+                    #Run each one once (Random moves after)
+                    new_tiles = copy.copy(tiles)
+                    #game, player, number of times simulated, score, child moves, move, tiles, #terminal
+                    move[4].append([game_with_tile, playa, 0, 0, [], (i, rots), new_tiles, False])
+                    res = game_with_tile.result()
+                    if res is not None:
+                        move[4][-1][2] += 1
+                        new_sims += 1
+                        if res == "draw":
+                            move[4][-1][3] = 0.5
+                            move[4][-1][7] = True
+                        elif res == playa:
+                            move[7] = True
+                            move[3] = 1
+                            move[4][-1][7] = True
+                            move[4][-1][3] = 1
+                            move[2] += new_sims
+
+                            return move, new_sims
+                        else:
+                            move[4][-1][3] = 0
+                            move[4][-1][7] = True
+                    else:
+                        rollout_player_index = game_with_tile.players.index(playa)
+                        rollout_game = light_game_copy(game_with_tile)
+                        rollout_player = rollout_game.players[rollout_player_index]
+                        score = self.simulate(rollout_game, rollout_player, new_tiles.copy(), rng)
+                        #Update scores after each one
+                        move[4][-1][2]+=1
+                        move[4][-1][3] +=score
+                        new_sims+=1
+            move_score = 0
+            for next_move in move[4]:
+                if next_move[7] and next_move[3] == 0:
+                    move[3] = 0
+                    move[7] = True
+                    break
+                move_score = move_score+next_move[3]
+            move[3] = move[3] + move_score
+            move[2] = move[2] + new_sims
+            return move, new_sims
         return       
 
     #Run every child of that selected node and update parent with the stats
